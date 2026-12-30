@@ -21,7 +21,7 @@ function layer(first=false){
  tiles.once('tileerror',()=>note('지도 타일 연결을 확인하세요'))
 }
 function center(){if(!pos){if(watch===null)toggleGPS();return note('GPS 수신 대기')}follow=true;map?.setView(pos,17)}
-function clearFix(){pos=null;put('speed','–');put('hs','–');put('fix','위치 미수신');pin?.remove();pin=null;if(trip)turn('GPS 대기')}
+function clearFix(){arrow="";pos=null;put('speed','–');put('hs','–');put('fix','위치 미수신');pin?.remove();pin=null;if(trip)turn('GPS 대기')}
 function toggleGPS(){
  if(watch!==null){navigator.geolocation.clearWatch(watch);watch=null;clearTimeout(stale);clearFix();$('gps').classList.remove('on');return}
  if(window.Drive&&!Drive.allowed(false))return Drive.ask(false)
@@ -30,19 +30,19 @@ function toggleGPS(){
   clearTimeout(stale);stale=setTimeout(clearFix,15000)
   let fresh=!pos;pos=[c.latitude,c.longitude];let s=c.speed>=0&&c.speed!=null?Math.round(c.speed*3.6):'–'
   put('speed',s);put('hs',s);put('fix','GPS ±'+Math.round(c.accuracy)+' m')
-  if(fresh)forecast();if(map){if(!pin)pin=L.circleMarker(pos,{radius:9,color:'white',fillColor:'#267bff',fillOpacity:1}).addTo(map)
+  if(fresh){wxTime=0;forecast()};if(map){if(!pin)pin=a8Pin(pos);if(Number.isFinite(c.heading))pin.getElement().firstChild.style.transform='rotate('+c.heading+'deg)'
   pin.setLatLng(pos);if(follow)map.setView(pos,fresh?16:map.getZoom(),{animate:false})}
-  if(c.accuracy>65){turn('GPS 정확도 낮음');return}
+  if(c.accuracy>65){arrow="";turn('GPS 정확도 낮음');return}
   if(goal&&!trip&&!busy&&Date.now()-last>30000)calculate();else if(trip)update()
  },e=>{if(watch!==null)toggleGPS();note('GPS 오류 · 위치 설정 확인')},{enableHighAccuracy:true,timeout:20000,maximumAge:2000})
 }
 function spoken(s){$('q').value=s;searchPlace()}
 async function json(url){let r=await fetch(url,{signal:AbortSignal.timeout(16000)});if(!r.ok)throw Error();return r.json()}
-async function searchPlace(){
+async function searchPlace(fallback=false){
  let q=$('q').value.trim();$('q').blur();if(!q)return note('목적지를 입력하세요')
  let p=q.split(',').map(Number);if(p.length===2&&Math.abs(p[0])<=90&&Math.abs(p[1])<=180)return pick(p)
- if(Date.now()-lastSearch<1500)return;lastSearch=Date.now()
- if(has('kakao'))return lookup('',anchor(),q);try{note('검색 중…');let a=await json('https://nominatim.openstreetmap.org/search?format=json&countrycodes=kr&limit=5&accept-language=ko&q='+encodeURIComponent(q))
+ if(!fallback&&Date.now()-lastSearch<1500)return;lastSearch=Date.now()
+ if(!fallback&&has('kakao'))return lookup('',anchor(),q);try{note('검색 중…');let a=await json('https://nominatim.openstreetmap.org/search?format=json&countrycodes=kr&limit=5&accept-language=ko&q='+encodeURIComponent(q))
  if(!a.length)return note('검색 결과 없음 · 지도를 길게 눌러 지정하세요')
  $('choices').replaceChildren();for(let x of a){let b=document.createElement('button');b.textContent=x.display_name;b.onclick=()=>{$('places').close();pick([+x.lat,+x.lon])};$('choices').append(b)}
  $('places').showModal();$('toast').hidden=true

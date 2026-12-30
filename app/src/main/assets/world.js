@@ -41,6 +41,12 @@ function sedan(g,paint,detail){
   for(let j=0;j<9;j++)box(g,lamp,s*(.46+j*.034),.799,2.556,.011,.029,.008)
   stroke(g,paint,[[s*.882,.924,-1.31],[s*.739,1.325,-.57],[s*.696,1.411,-.34],[s*.692,1.436,.48],[s*.739,1.369,.896],[s*.846,.98,1.706]],.044)
   stroke(g,trim,[[s*.875,.941,-1.22],[s*.812,.954,.45],[s*.85,.99,1.51],[s*.744,1.33,.873],[s*.72,1.396,.43],[s*.716,1.375,-.34],[s*.871,.947,-1.22]],.012)
+  let pillar=new T.BufferGeometry()
+  pillar.setAttribute('position',new T.Float32BufferAttribute([[.704,1.405,.824],[.864,.973,1.39],[.863,.981,1.78],[.675,1.39,.91],[.683,1.398,.823],[.703,1.32,1.054],[.764,1.03,1.64],[.863,.981,1.78]].flatMap(([x,y,z])=>[s*x,y,z]),3))
+  pillar.setIndex([0,1,2,0,2,3,4,5,6,4,6,7]);pillar.computeVertexNormals();mesh(g,pillar,paint)
+  stroke(g,paint,[[s*.686,1.403,.83],[s*.724,1.253,1.218],[s*.774,.996,1.687]],.042)
+  stroke(g,trim,[[s*.924,.77,-2.27],[s*.97,.782,-1.4],[s*.97,.805,.3],[s*.969,.828,1.53],[s*.944,.83,2.25]],.006)
+  for(let z of [-.987,.235,1.32])stroke(g,black,[[s*.928,.939,z],[s*.971,.822,z+.032],[s*.965,.657,z+.021],[s*.948,.325,Math.min(z,1.03)]],.004)
   stroke(g,black,[[s*.816,.956,.195],[s*.727,1.405,.162]],.048)
   stroke(g,paint,[[s*.854,.98,1.56],[s*.755,1.309,.94]],.078)
   stroke(g,trim,[[s*.94,.282,-1.07],[s*.943,.28,.23],[s*.94,.282,1.07]],.019)
@@ -76,7 +82,7 @@ let hero=group();sedan(hero,silver,true)
 const shadow=document.createElement('canvas');shadow.width=shadow.height=128;let sh=shadow.getContext('2d'),fade=sh.createRadialGradient(64,64,21,64,64,64);fade.addColorStop(0,'#000f');fade.addColorStop(1,'#0000');sh.fillStyle=fade;sh.fillRect(0,0,128,128)
 let contact=mesh(hero,new T.PlaneGeometry(3.95,8.2),new T.MeshBasicMaterial({map:new T.CanvasTexture(shadow),transparent:true,depthWrite:false}),0,.01,0);contact.rotation.x=-Math.PI/2
 let road=group(),dashes=[]
-box(road,mat(0x242a33,0,.89),0,-.12,-27,50,.21,140)
+box(road,mat(0x242a33,0,.89),0,-.12,-27,210,.21,210)
 for(let x of [-5.5,-1.83,1.83,5.5]){
  if(Math.abs(x)>5){box(road,mat(0x808993),x,0,-27,.105,.015,140);box(road,mat(0x424852),x*1.13,.13,-27,.24,.32,140)}
  else for(let z=-80;z<25;z+=7)dashes.push(box(road,flat(0xb6c3d1),x,0,z,.112,.012,3.5))
@@ -84,7 +90,7 @@ for(let x of [-5.5,-1.83,1.83,5.5]){
 let ribbon=box(road,new T.MeshBasicMaterial({color:0x1685ff,transparent:true,opacity:.38}),0,.004,-36,2.9,.005,70)
 let other=group();sedan(other,mat(0x546172),false)
 let pool=Array.from({length:8},()=>{let a=other.clone();world.add(a);return a});world.remove(other)
-let phase=0,yaw=.29,target=.29,zoom=1,tilt=.41,show=false,points=new Map(),lastFrame=-100,width=0,height=0
+let phase=0,yaw=.19,target=.19,zoom=1,tilt=.41,show=false,points=new Map(),lastFrame=-100,width=0,height=0
 garage=()=>{if(live)switchMode();show=!show;target=show?.88:0;tilt=show?.245:.415;zoom=show?1.24:1;$('car').classList.toggle('on',show)}
 stage.onpointerdown=e=>{stage.setPointerCapture(e.pointerId);points.set(e.pointerId,[e.clientX,e.clientY])}
 stage.onpointermove=e=>{let old=points.get(e.pointerId);if(!old)return
@@ -98,13 +104,13 @@ function frame(t){
  requestAnimationFrame(frame);if(live||document.hidden)return
  let w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return
  let kph=Number($('speed').textContent)||0
- if(kph>5){target=0;tilt=.44;zoom=1;show=false}
+ if(kph>5){$("car").classList.remove("on");target=0;tilt=.44;zoom=1;show=false}
  if(t-lastFrame<(kph||points.size||Math.abs(target-yaw)>.001?15:70))return
  let dt=Math.min(100,t-lastFrame);lastFrame=t
  if(w!==width||h!==height){width=w;height=h;renderer.setSize(w,h,false);eye.aspect=w/h;eye.updateProjectionMatrix()}
  yaw+=(target-yaw)*.17
- let radius=(show?10.7:9.8)/zoom*Math.max(1,1.04/eye.aspect),z=show?0:-1.32
- eye.position.set(Math.sin(yaw)*radius*Math.cos(tilt),.75+radius*Math.sin(tilt),z+Math.cos(yaw)*radius*Math.cos(tilt));eye.lookAt(0,show?.72:1.06,z)
+ let radius=(show?10.7:11.25)/zoom*Math.max(1,1.04/eye.aspect),z=show?0:-.92
+ eye.position.set(Math.sin(yaw)*radius*Math.cos(tilt),.75+radius*Math.sin(tilt),z+Math.cos(yaw)*radius*Math.cos(tilt));eye.lookAt(0,show?.72:.78,z)
  ribbon.visible=!!trip&&!!pos&&!!arrow&&!show;road.visible=!show
  contact.position.y=.01
  for(let m of dashes){m.position.z+=dt*kph/3600;if(m.position.z>25)m.position.z-=105}

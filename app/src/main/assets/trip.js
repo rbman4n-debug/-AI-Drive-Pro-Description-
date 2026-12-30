@@ -46,7 +46,7 @@ function expense(r){
 }
 function refresh(){seq++;busy=false;calculate()}
 function routesPanel(){
- openPanel('경로 및 예상 비용',`<div class="grid">${Object.entries(modes).map(([k,v])=>'<button data-mode="'+k+'" class="'+(k===cfg.mode?'on':'')+'">'+v+'</button>').join('')}</div><small>AI는 시간·거리·비용·큰길 비율과 선택 이력을 이용합니다. 큰길은 도로명과 회전 수로 추정합니다. 경로 이탈·유턴 대안은 짧은 거리 우선입니다.</small>`)
+ openPanel('경로 및 예상 비용',`<div class="grid">${Object.entries(modes).map(([k,v])=>'<button data-mode="'+k+'" class="'+(k===cfg.mode?'on':'')+'">'+v+'</button>').join('')}</div><small>AI는 시간·거리·비용·큰길 비율과 선택 이력을 이용합니다. 큰길은 도로명과 회전 수로 추정합니다. 이탈 시 또는 기본 추천에 유턴이 있으면 후보 중 거리가 짧은 길을 우선합니다. 카카오 교통은 약 3분마다 갱신합니다. 빨강 정체 · 주황 지체 · 노랑 서행 · 초록 원활 · 파랑 미조회.</small>`)
  panel.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{cfg.mode=b.dataset.mode;persist();sheet.close();if(goal&&pos)refresh();else note(modes[cfg.mode]+' 선택')})
  for(let r of options)row((r===trip?.r?'✓ ':'')+r.label+' · '+fmt(r.distance)+' · '+Math.ceil(r.duration/60)+'분',expense(r)+' / '+r.source+' '+r.time+(r.bad?' · 악천후 구간':''),()=>{learn(r);selectRoute(r);sheet.close()},r===trip?.r)
  if(!options.length)row('목적지를 검색하세요','지도를 길게 눌러 지정할 수도 있습니다',()=>{sheet.close();$('q').focus()})
@@ -72,6 +72,7 @@ async function lookup(k,p,q=''){
  let a=await api(q?'find':'near',{x:p[1],y:p[0],...(q?{query:q}:{category_group_code:k,radius:5000,sort:'distance'})})
  list=a.documents.map(o=>({name:o.place_name,d:+o.distance,p:[+o.y,+o.x],addr:o.road_address_name||o.address_name}));src='Kakao Local'
  }catch{warn+='카카오 연결 실패 · '}
+ if(!list.length&&q){sheet.close();return searchPlace(true)}
  if(!list.length&&!q)try{
  let [,tag,val]=categories[k],a=await api('poi',{data:'[out:json][timeout:12];nwr(around:5000,'+p.join(',')+')["'+tag+'"~"^('+val+')$"];out center 100;'})
  list=a.elements.map(o=>{let t=o.center||o,pt=[t.lat,t.lon];return {name:o.tags.name||o.tags.brand||categories[k][0],p:pt,d:dist(p,pt)}}).sort((a,b)=>a.d-b.d);src='OpenStreetMap'
@@ -172,7 +173,7 @@ async function calculate(detour=false){
  r.sky=await cache.get(key);r.bad=!!(r.sky?.bad||wx?.bad)
  })),new Promise(ok=>setTimeout(ok,4000))])
  if(seq!==token)return
- let priority=detour||list.find(r=>r.label==='추천')?.ut||list[0].ut
+ let priority=detour||(list.find(r=>r.label==='추천')||list[0]).ut
  options=rank(list,priority);busy=false;selectRoute(options[0]);if(priority)note('이탈·유턴 대안 중 최단 거리 우선')
  }catch(e){if(token===seq){turn('재조회 실패 · '+(trip?'이전 경로 유지':'외부 지도 사용 가능'));put('cost','연결 실패 · 정보 갱신 필요')}}
  finally{if(seq===token)busy=false}
@@ -194,3 +195,7 @@ function selectRoute(r){
  showCost();update()
 }
 setInterval(()=>{if(document.hidden||!pos)return;forecast();if(trip&&has('kakao')&&Date.now()-last>179000&&!sheet.open)calculate()},15000)
+function a8Pin(p){
+ const html='<div class="mapCar"><svg viewBox="0 0 36 54"><path fill="#dbe6f0" stroke="#495864" d="M7 6Q18 1 29 6L31 46Q18 51 5 46Z"/><path fill="#152331" stroke="none" d="M8 12Q18 9 28 12L26 20H10ZM10 33H26L28 40H8ZM7 16L9 22V31L7 36ZM29 16L27 22V31L29 36Z"/><path stroke="#fd3142" d="M7 45L14 46M22 46L29 45"/><path stroke="#fff" d="M8 8L13 7M23 7L28 8"/></svg></div>'
+ return L.marker(p,{icon:L.divIcon({className:'vehicle',html,iconSize:[36,54]}),interactive:false,zIndexOffset:950}).addTo(map)
+}

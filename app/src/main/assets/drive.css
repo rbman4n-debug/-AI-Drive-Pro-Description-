@@ -19,3 +19,5 @@ dialog{background:#151b22;color:white;border:1px solid #414952;border-radius:22p
 body.big main{grid-template-columns:100%}body.big #view{display:none}
 @media(orientation:portrait){main{grid-template-columns:100%;grid-template-rows:45% 55%}body.big main{grid-template-rows:100%}#speed{font-size:50px}footer button{font-size:10px}#info b{font-size:14px}}
 @media(max-height:335px){#turn{display:none}#layers button{height:34px}footer button{font-size:10px}footer svg{height:17px}}
+.mapCar svg{width:36px;height:54px;filter:drop-shadow(0 1px 3px #0009)}
+.mapCar{background:radial-gradient(#2490ffcc,transparent 72%)}
