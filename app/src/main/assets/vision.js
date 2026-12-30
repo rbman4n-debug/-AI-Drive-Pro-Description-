@@ -3,7 +3,7 @@ mini.width=320;mini.height=180
 let stream,objects=[],model,ai=false,epoch=0,rec,lanes=[],live=false,loading=false
 const names={car:'승용차',truck:'트럭',bus:'버스',person:'사람',motorcycle:'오토바이',bicycle:'자전거','traffic light':'신호등','stop sign':'정지 표지'}
 function switchMode(){
- live=!live;v.hidden=canvas.hidden=!live;$('scene').hidden=live;put('mode',live?'3D':'AR')
+ live=!live;v.hidden=canvas.hidden=!live;document.body.classList.toggle('live',live);map?.invalidateSize()
  if(live&&!stream)note('카메라를 켜세요')
 }
 async function camera(){
@@ -15,7 +15,7 @@ async function camera(){
  if(window.Drive&&!Drive.allowed(true))return Drive.ask(true)
  try{
  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}},audio:false})
- v.srcObject=stream;await v.play();$('cam').classList.add('on');if(!live)switchMode();paint(++epoch)
+ v.srcObject=stream;await v.play();$('cam').classList.add('on');if(!live)switchMode();goMap();paint(++epoch)
  }catch(e){if(stream)camera();note('카메라 권한 및 사용 중인 앱 확인')}
 }
 function lane(data,sign){
@@ -50,7 +50,7 @@ function paint(n){
  ctx.fillRect(x,y,ctx.measureText(label).width+12,w/36);ctx.fillStyle='white';ctx.fillText(label,x+5,y+w/48)
  }
  if(pos&&arrow){ctx.font='bold '+Math.round(h*.15)+'px sans-serif';ctx.fillStyle='#4df8ee';ctx.textAlign='center';ctx.strokeStyle='#002e56';ctx.lineWidth=6;ctx.strokeText(arrow,w*.5,h*.78);ctx.fillText(arrow,w*.5,h*.78);ctx.textAlign='start'}
- put('state',(live?'AR':'3D')+' · 차선 후보 '+lanes.filter(Boolean).length+(ai?'  /  객체 '+objects.length:loading?'  /  AI 로딩':''))
+ put('state','AR'+' · 차선 후보 '+lanes.filter(Boolean).length+(ai?'  /  객체 '+objects.length:loading?'  /  AI 로딩':''))
  }
  setTimeout(()=>paint(n),85)
 }

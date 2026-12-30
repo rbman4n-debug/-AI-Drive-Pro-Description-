@@ -50,6 +50,7 @@ public class MainActivity extends Activity {
   web.loadUrl(origin+"/assets/index.html");
  }
  class Bridge {
+  @JavascriptInterface public void exitView(){runOnUiThread(()->moveTaskToBack(true));}
   private SharedPreferences prefs(){return getSharedPreferences("providers",MODE_PRIVATE);}
   @JavascriptInterface public boolean has(String name){return !prefs().getString(name,"").isEmpty();}
   @JavascriptInterface public void key(String name,String value){
@@ -114,5 +115,6 @@ public class MainActivity extends Activity {
  }
  protected void onResume(){super.onResume();active=true;web.onResume();js("window.wake?.()");}
  protected void onPause(){active=false;js("window.sleepDrive?.()");voice.stop();web.onPause();super.onPause();}
+ @Override public void onBackPressed(){js("if(window.backView)backView();else Drive.exitView()");}
  protected void onDestroy(){voice.shutdown();web.destroy();super.onDestroy();}
 }

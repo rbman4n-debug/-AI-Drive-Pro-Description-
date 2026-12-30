@@ -6,9 +6,9 @@ function turn(t){put('turn',t);put('ht',t)}
 function permit(n){if(!Drive.allowed(n===1))return note('설정에서 권한을 허용하세요');if(n===1&&!stream)camera();if(n===2&&watch===null)toggleGPS()}
 function initMap(){
  if(!window.L)return note('지도 모듈 없음')
- map=L.map('map',{zoomControl:false,attributionControl:true}).setView([34.8118,126.3922],13)
- map.attributionControl.setPrefix(false);layer(true)
- map.on('dragstart',()=>follow=false).on('contextmenu',e=>pick([e.latlng.lat,e.latlng.lng]))
+ map=L.map('map',{zoomControl:false,attributionControl:true}).setView([34.8118,126.3922],14)
+ map.attributionControl.setPrefix(false);layer(true);boot()
+ map.on('dragstart',()=>follow=false).on('contextmenu',e=>{$("q").value="";pick([e.latlng.lat,e.latlng.lng])})
  new ResizeObserver(()=>map.invalidateSize()).observe($('map'))
 }
 function expand(){document.body.classList.toggle('big');map?.invalidateSize()}
@@ -30,13 +30,13 @@ function toggleGPS(){
   clearTimeout(stale);stale=setTimeout(clearFix,15000)
   let fresh=!pos;pos=[c.latitude,c.longitude];let s=c.speed>=0&&c.speed!=null?Math.round(c.speed*3.6):'–'
   put('speed',s);put('hs',s);put('fix','GPS ±'+Math.round(c.accuracy)+' m')
-  if(fresh){wxTime=0;forecast()};if(map){if(!pin)pin=a8Pin(pos);if(Number.isFinite(c.heading))pin.getElement().firstChild.style.transform='rotate('+c.heading+'deg)'
+  if(fresh){wxTime=0;forecast()};if(map){if(!pin)pin=navPin(pos);if(Number.isFinite(c.heading))pin.getElement().firstChild.style.transform='rotate('+c.heading+'deg)'
   pin.setLatLng(pos);if(follow)map.setView(pos,fresh?16:map.getZoom(),{animate:false})}
   if(c.accuracy>65){arrow="";turn('GPS 정확도 낮음');return}
   if(goal&&!trip&&!busy&&Date.now()-last>30000)calculate();else if(trip)update()
  },e=>{if(watch!==null)toggleGPS();note('GPS 오류 · 위치 설정 확인')},{enableHighAccuracy:true,timeout:20000,maximumAge:2000})
 }
-function spoken(s){$('q').value=s;searchPlace()}
+function spoken(s){$("searchBox").close();$('q').value=s;searchPlace()}
 async function json(url){let r=await fetch(url,{signal:AbortSignal.timeout(16000)});if(!r.ok)throw Error();return r.json()}
 async function searchPlace(fallback=false){
  let q=$('q').value.trim();$('q').blur();if(!q)return note('목적지를 입력하세요')
@@ -49,8 +49,8 @@ async function searchPlace(fallback=false){
  }catch{note('검색 실패 · 지도 길게 누르기 가능')}
 }
 let busy=false,arrow=''
-function stopNav(){options=[];statusLine();seq++;busy=false;trip=goal=null;track?.remove();endPin?.remove();arrow='';turn('목적지를 선택하세요');put('summary','경로 대기')}
-function pick(p){stopNav();last=0;goal=p;follow=false;endPin=L.circleMarker(p,{color:'#ff805d',radius:9,fillOpacity:1}).addTo(map);map.setView(p,16);if(pos)calculate();else{turn('출발 위치 수신 대기');if(watch===null)toggleGPS()}}
+function stopNav(){document.body.classList.remove('guiding');options=[];statusLine();seq++;busy=false;trip=goal=null;track?.remove();endPin?.remove();arrow='';turn('목적지를 선택하세요');put('summary','경로 대기')}
+function pick(p){goMap();stopNav();rememberPoint(p);last=0;goal=p;follow=false;endPin=L.circleMarker(p,{color:'#ff805d',radius:9,fillOpacity:1}).addTo(map);map.setView(p,16);if(pos)calculate();else{turn('출발 위치 수신 대기');if(watch===null)toggleGPS()}}
 const dist=(a,b)=>Math.hypot((a[0]-b[0])*111195,(a[1]-b[1])*111195*Math.cos(a[0]*Math.PI/180))
 const fmt=m=>m>=1000?(m/1000).toFixed(1)+' km':Math.round(m)+' m'
 function update(){
@@ -72,4 +72,3 @@ function update(){
 }
 window.sleepDrive=()=>{resumeGPS=watch!==null;if(resumeGPS)toggleGPS();if(stream)camera()}
 window.wake=()=>{if(resumeGPS&&watch===null)toggleGPS();resumeGPS=false}
-$('intro').showModal()

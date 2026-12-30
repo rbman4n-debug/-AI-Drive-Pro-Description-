@@ -1,4 +1,4 @@
-name: A8 Drive independent install
+name: Grand Navi
 on:
   workflow_dispatch:
   push:
@@ -23,15 +23,15 @@ jobs:
           export PASS=$(openssl rand -hex 24)
           keytool -genkeypair -alias drive -keyalg RSA -keysize 3072 -validity 8000 -keystore "$RUNNER_TEMP/drive.p12" -storepass:env PASS -dname "CN=AI Drive Personal Test"
           signer="$ANDROID_HOME/build-tools/35.0.0/apksigner"
-          "$signer" sign --ks "$RUNNER_TEMP/drive.p12" --ks-pass env:PASS --out A8Drive041.apk app/build/outputs/apk/release/app-release-unsigned.apk
-          "$signer" verify --verbose A8Drive041.apk
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging A8Drive041.apk > /tmp/badging
-          grep -F "package: name='com.aidrive.a8nav'" /tmp/badging
+          "$signer" sign --ks "$RUNNER_TEMP/drive.p12" --ks-pass env:PASS --out GrandNavi05.apk app/build/outputs/apk/release/app-release-unsigned.apk
+          "$signer" verify --verbose GrandNavi05.apk
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging GrandNavi05.apk > /tmp/badging
+          grep -F "package: name='com.aidrive.grandnav'" /tmp/badging
           grep -F "launchable-activity: name='com.aidrive.privateapp.MainActivity'" /tmp/badging
       - uses: actions/upload-artifact@v6
         with:
-          name: A8Drive041
-          path: A8Drive041.apk
+          name: GrandNavi05
+          path: GrandNavi05.apk
       - run: |
           sudo apt-get install -y fonts-noto-cjk || true
           npm install --no-save puppeteer-core@24

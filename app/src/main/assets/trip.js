@@ -1,4 +1,4 @@
-const icons={search:'M17 10a7 7 0 1 1-14 0a7 7 0 1 1 14 0M15 15l6 6',mic:'M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0ZM5 10a7 7 0 0 0 14 0M12 17v5',center:'M20 12a8 8 0 1 1-16 0a8 8 0 1 1 16 0M12 1v5M12 18v5M1 12h5M18 12h5M14 12a2 2 0 1 1-4 0a2 2 0 1 1 4 0',pin:'M12 22Q4 14 4 10a8 8 0 1 1 16 0Q20 14 12 22M15 10a3 3 0 1 1-6 0a3 3 0 1 1 6 0',path:'M3 20h14a4 4 0 0 0 0-8H7a4 4 0 0 1 0-8h12M16 1l4 3-4 4',camera:'M2 7h5l2-3h6l2 3h5v13H2ZM16 13a4 4 0 1 1-8 0a4 4 0 1 1 8 0',scan:'M3 8V3h5M16 3h5v5M3 16v5h5M16 21h5v-5M3 12h18',car:'M3 18v-6l3-7h12l3 7v6ZM4 11h16M6 15h2M16 15h2M5 19v2M19 19v2',more:'M4 12h1M11 12h1M18 12h1',expand:'M4 9V4h5M15 4h5v5M4 15v5h5M15 20h5v-5'}
+const icons={home:"M2 11L12 3L22 11M5 10V21H10V15H14V21H19V10",map:"M2 5L9 3L15 6L22 3V19L15 22L9 19L2 21ZM9 3V19M15 6V22",audio:"M3 10V15H7L12 19V5L7 10ZM16 8Q20 12 16 16M19 5Q26 12 19 19",time:"M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12M12 6V12L16 15",star:"M12 2L15 9L23 10L17 15L18 22L12 18L6 22L7 15L1 10L9 9Z",search:'M17 10a7 7 0 1 1-14 0a7 7 0 1 1 14 0M15 15l6 6',mic:'M9 6a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0ZM5 10a7 7 0 0 0 14 0M12 17v5',center:'M20 12a8 8 0 1 1-16 0a8 8 0 1 1 16 0M12 1v5M12 18v5M1 12h5M18 12h5M14 12a2 2 0 1 1-4 0a2 2 0 1 1 4 0',pin:'M12 22Q4 14 4 10a8 8 0 1 1 16 0Q20 14 12 22M15 10a3 3 0 1 1-6 0a3 3 0 1 1 6 0',path:'M3 20h14a4 4 0 0 0 0-8H7a4 4 0 0 1 0-8h12M16 1l4 3-4 4',camera:'M2 7h5l2-3h6l2 3h5v13H2ZM16 13a4 4 0 1 1-8 0a4 4 0 1 1 8 0',scan:'M3 8V3h5M16 3h5v5M3 16v5h5M16 21h5v-5M3 12h18',car:'M3 18v-6l3-7h12l3 7v6ZM4 11h16M6 15h2M16 15h2M5 19v2M19 19v2',more:'M4 12h1M11 12h1M18 12h1',expand:'M4 9V4h5M15 4h5v5M4 15v5h5M15 20h5v-5'}
 for(let b of document.querySelectorAll('[data-i]'))b.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24"><path d="'+icons[b.dataset.i]+'"/></svg>')
 const panel=$('panel'),sheet=$('sheet'),has=k=>!!window.Drive?.has(k),pending=new Map()
 let uid=0,viewId=0,wx=null,wxTime=0,options=[],manual=false
@@ -16,7 +16,7 @@ const fuels={D047:'경유',B027:'휘발유',B034:'고급휘발유',K015:'LPG'},m
 function statusLine(){put('cost',has('kakao')?'카카오 키 등록 · 경로 조회 대기':'기본 지도 · 실시간 교통 미연결')}
 statusLine()
 function settings(){
- openPanel('A8 quattro  /  차량 설정',`<div class="grid"><label>유종<select id="fuel">${Object.entries(fuels).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')}</select></label>
+ openPanel('차량 및 서비스 설정',`<div class="grid"><label>유종<select id="fuel">${Object.entries(fuels).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')}</select></label>
  <label>실연비 (km/L)<input id="km" type="number" step="0.1" value="${cfg.km}"></label>
  <label>단가 (원/L)<input id="price" type="number" placeholder="직접 입력" value="${cfg.price||''}"></label>
  <label>수동 통행료 (원)<input id="toll" type="number" placeholder="미조회 시 사용" value="${cfg.toll??''}"></label></div>
@@ -49,7 +49,7 @@ function routesPanel(){
  openPanel('경로 및 예상 비용',`<div class="grid">${Object.entries(modes).map(([k,v])=>'<button data-mode="'+k+'" class="'+(k===cfg.mode?'on':'')+'">'+v+'</button>').join('')}</div><small>AI는 시간·거리·비용·큰길 비율과 선택 이력을 이용합니다. 큰길은 도로명과 회전 수로 추정합니다. 이탈 시 또는 기본 추천에 유턴이 있으면 후보 중 거리가 짧은 길을 우선합니다. 카카오 교통은 약 3분마다 갱신합니다. 빨강 정체 · 주황 지체 · 노랑 서행 · 초록 원활 · 파랑 미조회.</small>`)
  panel.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{cfg.mode=b.dataset.mode;persist();sheet.close();if(goal&&pos)refresh();else note(modes[cfg.mode]+' 선택')})
  for(let r of options)row((r===trip?.r?'✓ ':'')+r.label+' · '+fmt(r.distance)+' · '+Math.ceil(r.duration/60)+'분',expense(r)+' / '+r.source+' '+r.time+(r.bad?' · 악천후 구간':''),()=>{learn(r);selectRoute(r);sheet.close()},r===trip?.r)
- if(!options.length)row('목적지를 검색하세요','지도를 길게 눌러 지정할 수도 있습니다',()=>{sheet.close();$('q').focus()})
+ if(!options.length)row('목적지를 검색하세요','지도를 길게 눌러 지정할 수도 있습니다',()=>{sheet.close();focusSearch()})
  row('유종·연비 및 서비스 연결',fuels[cfg.fuel]+' · '+cfg.km+' km/L · '+(cfg.price?won(cfg.price)+'/L':'단가 미입력'),settings)
  if(goal){row('새로 탐색','교통·기상 새로고침',()=>{sheet.close();refresh()});row('안내 종료','',()=>{stopNav();sheet.close()})}
 }
@@ -184,6 +184,7 @@ function showCost(){
  put('cost',r.source+' '+r.time+' · '+(c.total==null?'비용 보기':won(c.total)))
 }
 function selectRoute(r){
+ document.body.classList.add('guiding');goMap()
  let first=!trip
  trip={...r,r};idx=far=0;said='';track?.remove()
  track=L.layerGroup().addTo(map)
@@ -195,7 +196,3 @@ function selectRoute(r){
  showCost();update()
 }
 setInterval(()=>{if(document.hidden||!pos)return;forecast();if(trip&&has('kakao')&&Date.now()-last>179000&&!sheet.open)calculate()},15000)
-function a8Pin(p){
- const html='<div class="mapCar"><svg viewBox="0 0 36 54"><path fill="#dbe6f0" stroke="#495864" d="M7 6Q18 1 29 6L31 46Q18 51 5 46Z"/><path fill="#152331" stroke="none" d="M8 12Q18 9 28 12L26 20H10ZM10 33H26L28 40H8ZM7 16L9 22V31L7 36ZM29 16L27 22V31L29 36Z"/><path stroke="#fd3142" d="M7 45L14 46M22 46L29 45"/><path stroke="#fff" d="M8 8L13 7M23 7L28 8"/></svg></div>'
- return L.marker(p,{icon:L.divIcon({className:'vehicle',html,iconSize:[36,54]}),interactive:false,zIndexOffset:950}).addTo(map)
-}

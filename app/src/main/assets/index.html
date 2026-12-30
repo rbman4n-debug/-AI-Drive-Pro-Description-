@@ -2,33 +2,52 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://nominatim.openstreetmap.org https://router.project-osrm.org https://storage.googleapis.com https://tfhub.dev https://*.googleapis.com; worker-src blob:; frame-src 'none'">
 <link rel="stylesheet" href="leaflet.css">
 <link rel="stylesheet" href="drive.css">
+<link rel="stylesheet" href="gallery.css"><title>Grand Navi</title>
+<nav>
+<button id="homeBtn" data-i="home" onclick="toggleHome()" aria-label="홈"></button>
+<button id="mapBtn" data-i="map" onclick="goMap();center()" aria-label="현재 위치"></button>
+<button data-i="search" onclick="focusSearch()" aria-label="검색"></button>
+<button data-i="pin" onclick="nearby()" aria-label="주변 시설"></button>
+<button id="sound" class="on" data-i="audio" onclick="mute()" aria-label="안내 음성"></button>
+<button data-i="more" onclick="$('more').showModal()" aria-label="더보기"></button>
+</nav>
 <main>
-<section id="view">
-<video playsinline muted id="v" hidden></video><canvas id="ar" hidden></canvas><canvas id="scene"></canvas>
-<div id="stats"><span id="speed">–</span><small> km/h</small><div id="fix">GPS 대기</div></div>
-<button id="car" onclick="garage()">A8 <small> quattro</small></button>
-<div id="state">3D · 정차 테스트용</div>
-<button id="sky" onclick="forecast(true)">날씨 보기</button>
+<section id="atlas">
+<div id="map" class="night"></div>
+<div id="view"><video playsinline muted hidden id="v"></video><canvas id="ar" hidden></canvas><small id="state"></small><button onclick="camera()">카메라 닫기</button></div>
+<div id="speedbox"><b id="speed">–</b> km/h</div>
+<div id="tools"><button onclick="center()" aria-label="현재 위치" data-i="center"></button><button onclick="map.zoomIn()" aria-label="확대">＋</button><button onclick="map.zoomOut()" aria-label="축소">−</button><button id="style" onclick="layer()">야간</button></div>
+<div id="turnbox"><button id="turn" onclick="routesPanel()">목적지를 선택하세요</button></div>
+<div id="bar"><button data-i="search" onclick="focusSearch()">검색</button><button data-i="path" onclick="routesPanel()">경로</button><button data-i="camera" onclick="camera()" id="cam">AR</button><button data-i="star" onclick="saved()">즐겨찾기</button></div>
+<button id="split" aria-label="정보창 접기 펼치기" onclick="expand()">›</button>
 </section>
-<section id="right"><div id="map" class="night"></div>
-<header><button data-i="search" onclick="searchPlace()" aria-label="검색"></button><input id="q" placeholder="어디로 갈까요?" onkeydown="if(event.key==='Enter')searchPlace()"><button data-i="mic" onclick="Drive.listen()" aria-label="음성"></button></header>
-<button id="turn" onclick="routesPanel()">지도 길게 눌러 목적지 지정</button>
-<div id="layers"><button data-i="center" onclick="center()" aria-label="현위치"></button><button onclick="layer()" id="style">야간</button><button data-i="expand" onclick="expand()" aria-label="지도 크기"></button></div>
-<button id="info" onclick="routesPanel()"><b id="summary">경로 설정</b><small id="cost">실시간 연결 확인 중</small></button></section></main>
-<footer>
-<button id="gps" data-i="center" onclick="toggleGPS()">GPS</button>
-<button data-i="pin" onclick="nearby()">주변</button>
-<button data-i="path" onclick="routesPanel()">경로</button>
-<button id="cam" data-i="camera" onclick="camera()">카메라</button>
-<button id="ai" data-i="scan" onclick="detect()">AI 인식</button>
-<button id="mode" onclick="switchMode()">AR</button>
-<button data-i="car" onclick="settings()">내 차</button>
-<button data-i="more" onclick="more.showModal()">더보기</button>
-</footer>
-<dialog id="more"><h2>주행 도구</h2><div class="grid"><button id="rec" onclick="record();more.close()">● 녹화</button><button onclick="more.close();$('hud').hidden=false">반사 HUD</button><button id="sound" class="on" onclick="this.classList.toggle('on')">안내음</button><button onclick="if(goal)Drive.external(...goal);else note('목적지를 선택하세요');more.close()">외부 지도</button><button onclick="stopNav();more.close()">안내 종료</button><button onclick="more.close()">닫기</button></div></dialog>
+<aside>
+<div id="face"><button id="dial" aria-label="시계 및 날씨" onclick="forecast(true)"></button><div id="date"></div></div>
+<button id="info" onclick="routesPanel()"><span id="summary">경로 설정</span><small id="cost"></small></button>
+<button id="dest" onclick="focusSearch()" data-i="search">목적지 검색</button>
+<div id="quick"><button data-i="pin" onclick="nearby()">주변</button><button data-i="time" onclick="recent()">최근</button><button data-i="path" onclick="routesPanel()">경로</button></div>
+</aside>
+</main>
+<section id="homescreen">
+<div id="tiles"></div><div id="line"></div>
+</section>
+<header><button id="gps" onclick="toggleGPS()"><i></i><span id="fix">GPS 대기</span></button><button id="clock" onclick="toggleHome()"></button><button id="sky" onclick="forecast(true)">날씨</button></header>
+<dialog id="searchBox">
+<div class="title"><strong>통합 검색</strong><button onclick="$('searchBox').close()">닫기</button></div>
+<div id="field"><input id="q" placeholder="장소 또는 주소 입력" enterkeyhint="search" onkeydown="if(event.key==='Enter')submitSearch()"><button data-i="mic" aria-label="음성" onclick="Drive.listen()"></button><button data-i="search" aria-label="검색" onclick="submitSearch()"></button></div>
+<div class="grid"><button onclick="$('searchBox').close();recent()">최근 목적지</button><button onclick="$('searchBox').close();saved()">즐겨찾기</button></div>
+<small>지도를 길게 눌러 원하는 지점을 지정할 수도 있습니다.</small>
+</dialog>
+<dialog id="more"><div class="title"><strong>주행 도구</strong><button onclick="$('more').close()">닫기</button></div><div class="grid">
+<button onclick="$('more').close();settings()">차량 설정</button><button onclick="$('more').close();forecast(true)">날씨</button>
+<button id="rec" onclick="record();$('more').close()">● 녹화</button><button id="ai" onclick="detect();$('more').close()">AI 인식</button>
+<button onclick="$('more').close();$('hud').hidden=false">반사 HUD</button>
+<button onclick="if(goal)Drive.external(...goal);else note('목적지를 선택하세요');$('more').close()">외부 지도</button>
+<button onclick="$('more').close();saved()">즐겨찾기</button><button onclick="stopNav();$('more').close()">안내 종료</button>
+</div></dialog>
 <dialog id="sheet"><div class="title"><strong id="title"></strong><button onclick="$('sheet').close()">닫기</button></div><div id="panel"></div></dialog>
 <div id="toast" hidden></div><div id="hud" hidden onclick="this.hidden=true"><strong id="hs">–</strong><span id="ht">GPS 대기</span></div>
 <dialog id="places"><div id="choices"></div><button onclick="$('places').close()">닫기</button></dialog>
-<dialog id="intro"><h2>A8 Drive <em>0.4.1</em></h2>정차 중 기능을 확인하세요. 차선과 차량 위치는 영상 추정치로 오인식될 수 있습니다. 주행 판단에 사용하지 마세요.<p>지도 영역은 OSM 또는 Esri, 검색어는 Nominatim, 경로 좌표는 OSRM에 전송됩니다. 주변 검색은 Overpass, 날씨는 Open-Meteo에 좌표를 보냅니다. 별도 키를 등록하면 카카오로 경로·검색 정보, 오피넷으로 주유소 조회 위치가 전송됩니다. 실시간 교통은 카카오 연결 시에만 반영됩니다. 음성 검색은 기기 음성 서비스를 사용합니다.</p>영상 분석은 기기에서 처리합니다. 녹화는 갤러리에 최대 60초 저장됩니다.<p><button class="on" onclick="this.closest('dialog').close();initMap()">확인하고 지도 열기</button></p></dialog>
-<script src="leaflet.js"></script><script src="three.js"></script><script src="nav.js"></script><script src="vision.js"></script><script src="proj4.js"></script><script src="trip.js"></script><script src="world.js"></script>
+<dialog id="intro"><h2>Grand Navi <em>0.5</em></h2>정차 중 기능을 확인하세요. 차선과 차량 위치는 영상 추정치로 오인식될 수 있습니다. 주행 판단에 사용하지 마세요.<p>지도 영역은 OSM 또는 Esri, 검색어는 Nominatim, 경로 좌표는 OSRM에 전송됩니다. 주변 검색은 Overpass, 날씨는 Open-Meteo에 좌표를 보냅니다. 별도 키를 등록하면 카카오로 경로·검색 정보, 오피넷으로 주유소 조회 위치가 전송됩니다. 실시간 교통은 카카오 연결 시에만 반영됩니다. 음성 검색은 기기 음성 서비스를 사용합니다.</p>영상 분석은 기기에서 처리합니다. 녹화는 갤러리에 최대 60초 저장됩니다.<p><button class="on" onclick="this.closest('dialog').close();localStorage.accepted05=1;initMap()">확인하고 지도 열기</button></p></dialog>
+<script src="leaflet.js"></script><script src="proj4.js"></script><script src="nav.js"></script><script src="vision.js"></script><script src="trip.js"></script><script src="world.js"></script>
 </html>
