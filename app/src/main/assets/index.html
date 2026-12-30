@@ -3,6 +3,15 @@
 <link rel="stylesheet" href="leaflet.css">
 <link rel="stylesheet" href="drive.css">
 <link rel="stylesheet" href="gallery.css"><title>Grand Navi</title>
+<svg width="0" height="0" style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
+<filter id="midnight" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+ <feColorMatrix type="saturate" values="0.46"/>
+ <feComponentTransfer>
+  <feFuncR type="table" tableValues=".89 .84 .78 .73 .69 .65 .61 .55 .49 .43 .37 .32 .28 .24 .20 .16 .126 .085 .074 .067 .093 .116 .078 .111 .079 .094 .132 .102 .127 .086 .11 .118 .37"/>
+  <feFuncG type="table" tableValues=".92 .87 .82 .76 .72 .67 .64 .58 .51 .46 .41 .36 .31 .27 .23 .19 .145 .11 .094 .11 .144 .153 .144 .152 .14 .142 .173 .14 .17 .106 .12 .136 .405"/>
+  <feFuncB type="table" tableValues=".94 .9 .86 .82 .75 .71 .67 .6 .53 .48 .43 .38 .34 .30 .265 .213 .18 .135 .12 .145 .14 .185 .15 .17 .158 .135 .16 .19 .22 .135 .143 .158 .437"/>
+ </feComponentTransfer>
+</filter></defs></svg>
 <nav>
 <button id="homeBtn" data-i="home" onclick="toggleHome()" aria-label="홈"></button>
 <button id="mapBtn" data-i="map" onclick="goMap();center()" aria-label="현재 위치"></button>

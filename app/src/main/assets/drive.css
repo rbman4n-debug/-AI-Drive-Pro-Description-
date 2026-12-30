@@ -67,3 +67,12 @@ label{display:block;margin:9px 0;font-size:14px;color:#e5d7c9}label input:not([t
 main,#homescreen{bottom:58px}main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) 146px}.big main{grid-template-rows:1fr}
 aside{display:grid;grid-template-columns:43% 57%;grid-template-rows:1fr 1.1fr}#face,#info{grid-row:1/3}#dial{height:100px}#date{font-size:11px}#summary{font-size:15px}#cost{font-size:10px}#bar button{padding:0 10px}#tiles{grid-template-columns:repeat(3,minmax(0,1fr));padding:4%;gap:8px}#tiles button{height:28vh}#tiles strong{font-size:15px}header button{font-size:11px;padding:0 9px}#clock{font-size:16px}
 }
+main{isolation:isolate}.home main{visibility:hidden}
+#map.night .leaflet-tile{filter:none}
+#map.night .leaflet-tile-pane{filter:url(#midnight)}
+#map.night .leaflet-tile-pane img{image-rendering:auto}
+#homescreen .picture{height:auto;aspect-ratio:1;width:100%;max-height:65%}
+#tiles button{height:min(63vh,24vw)}
+@media(orientation:portrait){#tiles button{height:min(25vh,48vw)}}
+#turnbox{background:linear-gradient(110deg,#112f35,#101d25f2);border-left-color:#8ceded}
+#turn{color:#e0ffff}

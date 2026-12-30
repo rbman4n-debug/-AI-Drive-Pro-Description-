@@ -46,7 +46,7 @@ function expense(r){
 }
 function refresh(){seq++;busy=false;calculate()}
 function routesPanel(){
- openPanel('경로 및 예상 비용',`<div class="grid">${Object.entries(modes).map(([k,v])=>'<button data-mode="'+k+'" class="'+(k===cfg.mode?'on':'')+'">'+v+'</button>').join('')}</div><small>AI는 시간·거리·비용·큰길 비율과 선택 이력을 이용합니다. 큰길은 도로명과 회전 수로 추정합니다. 이탈 시 또는 기본 추천에 유턴이 있으면 후보 중 거리가 짧은 길을 우선합니다. 카카오 교통은 약 3분마다 갱신합니다. 빨강 정체 · 주황 지체 · 노랑 서행 · 초록 원활 · 파랑 미조회.</small>`)
+ openPanel('경로 및 예상 비용',`<div class="grid">${Object.entries(modes).map(([k,v])=>'<button data-mode="'+k+'" class="'+(k===cfg.mode?'on':'')+'">'+v+'</button>').join('')}</div><small>AI는 시간·거리·비용·큰길 비율과 선택 이력을 이용합니다. 큰길은 도로명과 회전 수로 추정합니다. 이탈 시 또는 기본 추천에 유턴이 있으면 후보 중 거리가 짧은 길을 우선합니다. 카카오 교통은 약 3분마다 갱신합니다. 빨강 정체 · 주황 지체 · 노랑 서행 · 초록 원활 · 청록 미조회.</small>`)
  panel.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>{cfg.mode=b.dataset.mode;persist();sheet.close();if(goal&&pos)refresh();else note(modes[cfg.mode]+' 선택')})
  for(let r of options)row((r===trip?.r?'✓ ':'')+r.label+' · '+fmt(r.distance)+' · '+Math.ceil(r.duration/60)+'분',expense(r)+' / '+r.source+' '+r.time+(r.bad?' · 악천후 구간':''),()=>{learn(r);selectRoute(r);sheet.close()},r===trip?.r)
  if(!options.length)row('목적지를 검색하세요','지도를 길게 눌러 지정할 수도 있습니다',()=>{sheet.close();focusSearch()})
@@ -188,8 +188,8 @@ function selectRoute(r){
  let first=!trip
  trip={...r,r};idx=far=0;said='';track?.remove()
  track=L.layerGroup().addTo(map)
- L.polyline(r.points,{weight:9,color:'#0b244a'}).addTo(track)
- L.polyline(r.points,{weight:6,color:'#418dff'}).addTo(track)
+ L.polyline(r.points,{weight:9,color:'#092b3b'}).addTo(track)
+ L.polyline(r.points,{weight:6,color:'#76e3e4'}).addTo(track)
  if(r.colors){let buckets={};for(let [pts,col] of r.colors)(buckets[col]??=[]).push(pts)
  for(let col in buckets)L.polyline(buckets[col],{weight:4,color:col}).addTo(track)}
  if(first){map.fitBounds(L.latLngBounds(r.points),{padding:[40,40]});follow=false}
