@@ -1,13 +1,13 @@
 const root=document.body
 function goMap(){root.classList.remove('home');map?.invalidateSize()}
-function toggleHome(){root.classList.toggle('home');if(!root.classList.contains('home'))map?.invalidateSize()}
+function toggleHome(){if(+$('speed').textContent>2)return note('정차 후 열어 주세요');if(stream)camera();root.classList.toggle('home');if(!root.classList.contains('home'))map?.invalidateSize()}
 function mute(){let on=$('sound').classList.toggle('on');localStorage.muted=on?'0':'1';note(on?'음성 안내 켜짐':'음성 안내 꺼짐')}
 if(localStorage.muted==='1')$('sound').classList.remove('on')
 function focusSearch(){goMap();$('searchBox').showModal();$('q').focus();$('q').select()}
 function submitSearch(){if(!$('q').value.trim())return;$('searchBox').close();searchPlace()}
 function navPin(p){
- let html='<div class="needle"><svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="24" fill="#061721" stroke="#a4dedd"/><path d="M26 6L43 41L26 34L9 41Z" stroke="white" fill="#fafaf8"/><path d="M26 8V33L41 39Z" fill="#60d1da" stroke="none"/></svg></div>'
- return L.marker(p,{icon:L.divIcon({className:'vehicle',html,iconSize:[42,42]}),interactive:false,zIndexOffset:950}).addTo(map)
+ let html='<div class="needle"></div>'
+ return L.marker(p,{icon:L.divIcon({className:'vehicle',html,iconSize:[28,58]}),interactive:false,zIndexOffset:950}).addTo(map)
 }
 function boot(){
  L.control.scale({position:'bottomleft',imperial:false,maxWidth:74}).addTo(map)
@@ -40,17 +40,21 @@ homeItems.forEach(([name,run],i)=>{
  let b=document.createElement('button');b.innerHTML='<span class="picture"></span><strong>'+name+'</strong><small>0'+(i+1)+'</small>'
  b.firstChild.style.backgroundPosition=(i%3)*50+'% '+Math.floor(i/3)*100+'%';b.onclick=run;$('tiles').append(b)
 })
-const hand=(id,len,w,color)=>'<path id="'+id+'" d="M0 12 L-'+w+' 0 L0 -'+len+' L'+w+' 0Z" fill="'+color+'"/>'
-$('dial').innerHTML='<svg viewBox="-108 -108 216 216"><defs><linearGradient id="gold" x2="0.95" y2="0.6"><stop stop-color="#7d513c"/><stop offset=".33" stop-color="#ffe4c4"/><stop offset=".65" stop-color="#825039"/><stop offset="1" stop-color="#edcaa7"/></linearGradient></defs><circle r="102" stroke="url(#gold)" stroke-width="1.1"/><circle r="98" stroke="#bc957633" stroke-width="1"/>'+
- Array.from({length:60},(_,i)=>'<path transform="rotate('+i*6+')" d="M0 -93V-'+(i%5?89:80)+'" stroke="'+(i%5?'#91867e':'#f5dbc2')+'" stroke-width="'+(i%5?.8:2.1)+'"/>').join('')+
- [12,3,6,9].map((n,i)=>'<text x="'+[0,66,0,-66][i]+'" y="'+[-61,5,70,5][i]+'" text-anchor="middle" fill="#ebdfd5" font-size="15">'+n+'</text>').join('')+
- hand('hh',53,3.4,'#f9eadc')+hand('mm',77,2.7,'#e4dfdc')+'<path id="ss" d="M0 20V-84" stroke="#f89c6f" stroke-width="1"/><circle r="4" fill="url(#gold)"/></svg>'
 function tickClock(){
- let d=new Date(),h=d.getHours(),m=d.getMinutes(),s=d.getSeconds()
- put('clock',(h%12||12)+':'+String(m).padStart(2,'0')+(h>=12?' PM':' AM'))
+ let d=new Date()
+ put('clock',d.toTimeString().slice(0,5))
  put('date',(d.getMonth()+1)+'월 '+d.getDate()+'일  '+['일','월','화','수','목','금','토'][d.getDay()]+'요일')
- for(let [name,deg] of [['hh',h*30+m*.5],['mm',m*6+s*.1],['ss',s*6]])$(name).setAttribute('transform','rotate('+deg+')')
+ put('preset',fuels[cfg.fuel]+'   ·   '+cfg.km+' km/L')
 }
+window.musicState=(name,playing)=>{put('song',name||'내 음악 선택');put('play',playing?'Ⅱ':'▶');$('album').classList.toggle('playing',playing)}
+const grip=$('divider')
+grip.onpointerdown=e=>grip.setPointerCapture(e.pointerId)
+grip.onpointermove=e=>{
+ if(!grip.hasPointerCapture(e.pointerId))return
+ let val=Math.max(18,Math.min(34,(grip.parentElement.getBoundingClientRect().right-e.clientX)*100/innerWidth))
+ root.style.setProperty('--panel',val+'vw');localStorage.widthPct=val
+}
+if(+localStorage.widthPct)root.style.setProperty('--panel',+localStorage.widthPct+'vw')
 tickClock();setInterval(tickClock,1000)
 window.backView=()=>{
  const d=document.querySelector('dialog[open]')

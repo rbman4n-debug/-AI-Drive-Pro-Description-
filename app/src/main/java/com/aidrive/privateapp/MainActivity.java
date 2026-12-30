@@ -3,6 +3,11 @@ import android.app.*;
 import android.os.*;
 import android.webkit.*;
 import android.content.*;
+import android.media.AudioAttributes;
+import android.media.AudioFocusRequest;
+import android.media.AudioManager;
+import android.media.MediaPlayer;
+import android.provider.OpenableColumns;
 import android.speech.tts.TextToSpeech;
 import android.speech.RecognizerIntent;
 import android.Manifest;
@@ -49,7 +54,78 @@ public class MainActivity extends Activity {
   web.addJavascriptInterface(new Bridge(),"Drive");
   web.loadUrl(origin+"/assets/index.html");
  }
+ static final int AUDIO_PICK=51;
+ MediaPlayer player;
+ boolean prepared,playing;
+ String song="";
+ int selection;
+ final AudioAttributes mediaAttrs=new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_MEDIA)
+   .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC).build();
+ final AudioFocusRequest focus=new AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
+   .setAudioAttributes(mediaAttrs).setOnAudioFocusChangeListener(change->{
+     if(change<0&&playing)pauseSong();
+   }).build();
+ void musicState(){
+  if(!isDestroyed())js("window.musicState?.("+JSONObject.quote(song).replace("\u2028","\\u2028").replace("\u2029","\\u2029")+","+playing+")");
+ }
+ void abandon(){getSystemService(AudioManager.class).abandonAudioFocusRequest(focus);playing=false;}
+ void pauseSong(){
+  if(!playing)return;
+  try{player.pause();}catch(IllegalStateException e){songError();return;}
+  abandon();musicState();
+ }
+ void clearSong(){
+  ++selection;
+  if(playing)abandon();
+  if(player!=null){player.release();player=null;}
+  prepared=false;song="";
+ }
+ void songError(){clearSong();musicState();js("note('오디오 파일을 재생할 수 없습니다')");}
+ void playSong(){
+  if(!active||!prepared||playing)return;
+  if(getSystemService(AudioManager.class).requestAudioFocus(focus)!=AudioManager.AUDIOFOCUS_REQUEST_GRANTED){
+   js("note('다른 앱이 오디오를 사용 중입니다')");return;
+  }
+  playing=true;
+  try{player.start();musicState();}catch(IllegalStateException e){songError();}
+ }
+ void openSong(android.net.Uri uri){
+  clearSong();
+  if(!"content".equals(uri.getScheme())){songError();return;}
+  int token=selection;
+  song="불러오는 중…";musicState();
+  new Thread(()->{
+   String name="내 오디오";
+   try(android.database.Cursor c=getContentResolver().query(uri,new String[]{OpenableColumns.DISPLAY_NAME},null,null,null)){
+    if(c!=null&&c.moveToFirst()&&c.getString(0)!=null)name=c.getString(0);
+   }catch(Exception ignored){}
+   String label=name.substring(0,Math.min(name.length(),160));
+   MediaPlayer next=new MediaPlayer();
+   try{
+    next.setAudioAttributes(mediaAttrs);
+    next.setDataSource(this,uri);
+    next.prepare();
+   }catch(Exception e){
+    next.release();runOnUiThread(()->{if(token==selection&&!isDestroyed())songError();});return;
+   }
+   runOnUiThread(()->{
+    if(token!=selection||isDestroyed()){next.release();return;}
+    player=next;prepared=true;song=label;
+    next.setOnErrorListener((p,w,e)->{if(player==p)songError();return true;});
+    next.setOnCompletionListener(p->{if(player==p){abandon();musicState();}});
+    musicState();playSong();
+   });
+  }).start();
+ }
  class Bridge {
+  @JavascriptInterface public void pickAudio(){runOnUiThread(()->{
+   if(!active)return;
+   try{startActivityForResult(new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("audio/*"),AUDIO_PICK);}
+   catch(Exception e){js("note('파일 선택기를 열 수 없습니다')");}
+  });}
+  @JavascriptInterface public void toggleAudio(){runOnUiThread(()->{
+   if(playing)pauseSong();else if(prepared)playSong();else if(song.isEmpty())pickAudio();
+  });}
   @JavascriptInterface public void exitView(){runOnUiThread(()->moveTaskToBack(true));}
   private SharedPreferences prefs(){return getSharedPreferences("providers",MODE_PRIVATE);}
   @JavascriptInterface public boolean has(String name){return !prefs().getString(name,"").isEmpty();}
@@ -111,10 +187,11 @@ public class MainActivity extends Activity {
  public void onRequestPermissionsResult(int id,String[] p,int[] g){super.onRequestPermissionsResult(id,p,g);js("setTimeout(()=>permit("+id+"),350)");}
  protected void onActivityResult(int id,int code,Intent data){
   super.onActivityResult(id,code,data);
+  if(id==AUDIO_PICK&&code==RESULT_OK&&data!=null&&data.getData()!=null)openSong(data.getData());
   if(id==4&&code==RESULT_OK&&data!=null){ArrayList<String> a=data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);if(a!=null&&!a.isEmpty())js("spoken("+JSONObject.quote(a.get(0))+")");}
  }
  protected void onResume(){super.onResume();active=true;web.onResume();js("window.wake?.()");}
- protected void onPause(){active=false;js("window.sleepDrive?.()");voice.stop();web.onPause();super.onPause();}
+ protected void onPause(){active=false;pauseSong();js("window.sleepDrive?.()");voice.stop();web.onPause();super.onPause();}
  @Override public void onBackPressed(){js("if(window.backView)backView();else Drive.exitView()");}
- protected void onDestroy(){voice.shutdown();web.destroy();super.onDestroy();}
+ protected void onDestroy(){clearSong();voice.shutdown();web.destroy();super.onDestroy();}
 }

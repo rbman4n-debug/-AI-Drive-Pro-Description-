@@ -16,7 +16,7 @@ const fuels={D047:'경유',B027:'휘발유',B034:'고급휘발유',K015:'LPG'},m
 function statusLine(){put('cost',has('kakao')?'카카오 키 등록 · 경로 조회 대기':'기본 지도 · 실시간 교통 미연결')}
 statusLine()
 function settings(){
- openPanel('차량 및 서비스 설정',`<div class="grid"><label>유종<select id="fuel">${Object.entries(fuels).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')}</select></label>
+ openPanel('Audi A8 D4  ·  차량 설정',`<div class="grid"><button onclick="sheet.close();goMap();layer()">지도 테마 전환</button><button onclick="sheet.close();mute()">안내 음성 전환</button></div><div class="grid"><label>유종<select id="fuel">${Object.entries(fuels).map(([k,v])=>'<option value="'+k+'">'+v+'</option>').join('')}</select></label>
  <label>실연비 (km/L)<input id="km" type="number" step="0.1" value="${cfg.km}"></label>
  <label>단가 (원/L)<input id="price" type="number" placeholder="직접 입력" value="${cfg.price||''}"></label>
  <label>수동 통행료 (원)<input id="toll" type="number" placeholder="미조회 시 사용" value="${cfg.toll??''}"></label></div>

@@ -21,7 +21,7 @@ function layer(first=false){
  tiles.once('tileerror',()=>note('지도 타일 연결을 확인하세요'))
 }
 function center(){if(!pos){if(watch===null)toggleGPS();return note('GPS 수신 대기')}follow=true;map?.setView(pos,17)}
-function clearFix(){arrow="";pos=null;put('speed','–');put('hs','–');put('fix','위치 미수신');pin?.remove();pin=null;if(trip)turn('GPS 대기')}
+function clearFix(){arrow="";pos=null;put('speed','–');put('hs','–');put('fix','GPS 대기');pin?.remove();pin=null;if(trip)turn('GPS 대기')}
 function toggleGPS(){
  if(watch!==null){navigator.geolocation.clearWatch(watch);watch=null;clearTimeout(stale);clearFix();$('gps').classList.remove('on');return}
  if(window.Drive&&!Drive.allowed(false))return Drive.ask(false)
@@ -29,7 +29,7 @@ function toggleGPS(){
  watch=navigator.geolocation.watchPosition(({coords:c})=>{
   clearTimeout(stale);stale=setTimeout(clearFix,15000)
   let fresh=!pos;pos=[c.latitude,c.longitude];let s=c.speed>=0&&c.speed!=null?Math.round(c.speed*3.6):'–'
-  put('speed',s);put('hs',s);put('fix','GPS ±'+Math.round(c.accuracy)+' m')
+  if(s>2&&root.classList.contains('home'))goMap();put('speed',s);put('hs',s);put('fix','GPS ±'+Math.round(c.accuracy)+' m')
   if(fresh){wxTime=0;forecast()};if(map){if(!pin)pin=navPin(pos);if(Number.isFinite(c.heading))pin.getElement().firstChild.style.transform='rotate('+c.heading+'deg)'
   pin.setLatLng(pos);if(follow)map.setView(pos,fresh?16:map.getZoom(),{animate:false})}
   if(c.accuracy>65){arrow="";turn('GPS 정확도 낮음');return}
