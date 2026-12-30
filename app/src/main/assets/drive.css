@@ -17,7 +17,6 @@ main,#homescreen{position:absolute;inset:var(--head) 0 0 var(--rail)}
 main{display:grid;grid-template-columns:minmax(0,1fr) var(--side)}
 #atlas{position:relative;min-width:0;min-height:0;background:#10161d}
 #map{height:100%;background:#151c22}
-#map.night .leaflet-tile{filter:invert(1) hue-rotate(180deg) saturate(.46) brightness(1.28) contrast(.86)}
 #map .leaflet-control-attribution{font-size:9px;background:#0d1016cf;color:#c7cbd0}#map .leaflet-control-scale-line{background:#12171ecc;border-color:#d6d8de;color:white;text-shadow:none;font-size:9px}
 .needle svg{height:42px;width:42px;filter:drop-shadow(0 3px 6px #000a)}
 #tools,#speedbox,#bar,#turnbox,#split{position:absolute;z-index:650;background:#10141af2;border:1px solid #dedde224;color:#f5f6fa;box-shadow:0 4px 15px #0003}
@@ -68,11 +67,13 @@ main,#homescreen{bottom:58px}main{grid-template-columns:1fr;grid-template-rows:m
 aside{display:grid;grid-template-columns:43% 57%;grid-template-rows:1fr 1.1fr}#face,#info{grid-row:1/3}#dial{height:100px}#date{font-size:11px}#summary{font-size:15px}#cost{font-size:10px}#bar button{padding:0 10px}#tiles{grid-template-columns:repeat(3,minmax(0,1fr));padding:4%;gap:8px}#tiles button{height:28vh}#tiles strong{font-size:15px}header button{font-size:11px;padding:0 9px}#clock{font-size:16px}
 }
 main{isolation:isolate}.home main{visibility:hidden}
-#map.night .leaflet-tile{filter:none}
-#map.night .leaflet-tile-pane{filter:url(#midnight)}
-#map.night .leaflet-tile-pane img{image-rendering:auto}
 #homescreen .picture{height:auto;aspect-ratio:1;width:100%;max-height:65%}
 #tiles button{height:min(63vh,24vw)}
 @media(orientation:portrait){#tiles button{height:min(25vh,48vw)}}
 #turnbox{background:linear-gradient(110deg,#112f35,#101d25f2);border-left-color:#8ceded}
 #turn{color:#e0ffff}
+#map.night .leaflet-tile{filter:invert(1) hue-rotate(180deg) saturate(.27) brightness(1.55) contrast(.87)}
+#map.night .leaflet-tile-pane{background:#18212b}
+.guiding #summary{display:flex;flex-direction:column;line-height:1.4;font-size:clamp(17px,2.5vw,30px)}
+#summary span:first-child{color:#faf7ef;font-weight:500}
+@media(orientation:portrait){.guiding #summary{font-size:16px}}

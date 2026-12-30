@@ -20,7 +20,7 @@ const p=require('puppeteer-core')
  await t.setViewport({width:390,height:820,deviceScaleFactor:1})
  await snap('Portrait')
  await t.evaluate(()=>{pos=[34.8118,126.3922];navPin(pos);goMap();goal=[34.8218,126.3922];let r=normalize([pos,goal],[{at:1,m:{type:'arrive'},name:''}],{distance:1100,duration:120,source:'테스트'});selectRoute(r);if(!document.body.classList.contains('guiding'))throw Error('route')})
- await t.setViewport({width:920,height:398,deviceScaleFactor:1.5});await snap('Turn');await t.reload();await t.waitForSelector('.leaflet-container',{timeout:4000})
+ await t.setViewport({width:920,height:398,deviceScaleFactor:1.5});await t.evaluate(()=>{map.invalidateSize();map.fitBounds(L.latLngBounds(trip.points),{paddingTopLeft:[60,53],paddingBottomRight:[70,95],animate:false})});await snap('Turn');await t.reload();await t.waitForSelector('.leaflet-container',{timeout:4000})
  if(errors.length)throw Error(errors.join(';'))
  }finally{await b.close()}
 })()

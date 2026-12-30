@@ -192,7 +192,7 @@ function selectRoute(r){
  L.polyline(r.points,{weight:6,color:'#76e3e4'}).addTo(track)
  if(r.colors){let buckets={};for(let [pts,col] of r.colors)(buckets[col]??=[]).push(pts)
  for(let col in buckets)L.polyline(buckets[col],{weight:4,color:col}).addTo(track)}
- if(first){map.fitBounds(L.latLngBounds(r.points),{padding:[40,40]});follow=false}
+ if(first){map.invalidateSize();map.fitBounds(L.latLngBounds(r.points),{paddingTopLeft:[60,53],paddingBottomRight:[70,95],animate:false});follow=false}
  showCost();update()
 }
 setInterval(()=>{if(document.hidden||!pos)return;forecast();if(trip&&has('kakao')&&Date.now()-last>179000&&!sheet.open)calculate()},15000)

@@ -67,7 +67,7 @@ function update(){
  let [icon,word]=m.type==='arrive'?['◎','목적지']:m.type.includes('roundabout')?['⟳','회전교차로 '+(m.exit||'')+'번 출구']:m.modifier==='uturn'?['↶','유턴']:m.modifier?.includes('left')?['↰','왼쪽']:m.modifier?.includes('right')?['↱','오른쪽']:['↑','직진']
  arrow=d<250?icon:'↑';turn(icon+' '+fmt(d)+' · '+(r.colors&&s.name?s.name:word+' '+s.name.slice(0,16)))
  let min=Math.ceil(r.duration*left/Math.max(1,rem.at(-1))/60),eta=new Date(Date.now()+min*60000)
- put('summary',fmt(left)+'  ·  '+min+'분  ·  '+eta.toTimeString().slice(0,5)+' 도착')
+ $('summary').replaceChildren(...[eta.toTimeString().slice(0,5)+' 도착',fmt(left)+'  ·  '+min+'분'].map(t=>{let l=document.createElement('span');l.textContent=t;return l}))
  let key=s.at+'/'+(d<60?1:d<300?2:3);if(key!==said){said=key;say(fmt(d).replace('km','킬로미터').replace('m','미터')+' 앞 '+(r.colors&&s.name?s.name:word))}
 }
 window.sleepDrive=()=>{resumeGPS=watch!==null;if(resumeGPS)toggleGPS();if(stream)camera()}
