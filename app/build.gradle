@@ -1,0 +1,30 @@
+plugins { id 'com.android.application' }
+android { namespace 'com.aidrive.privateapp'; compileSdk 35
+ defaultConfig { applicationId 'com.aidrive.privateapp'; minSdk 26; targetSdk 35; versionCode 3; versionName '0.3' }
+}
+dependencies { implementation 'androidx.webkit:webkit:1.12.1' }
+
+tasks.register('vendor') {
+ doLast {
+  def root=file('src/main/assets')
+  def libs=['leaflet.js':'leaflet@1.9.4/dist/leaflet.js','leaflet.css':'leaflet@1.9.4/dist/leaflet.css','tf.js':'@tensorflow/tfjs@4.22.0/dist/tf.min.js','coco.js':'@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js','three.js':'three@0.160.0/build/three.min.js']
+  libs.each { name, path ->
+   def target=new File(root,name)
+   if(!target.exists()){
+    for(def base : ['https://cdn.jsdelivr.net/npm/','https://unpkg.com/']){
+     if(!target.exists()){
+      try {
+       def conn=new URL(base+path).openConnection()
+       conn.connectTimeout=12000
+       conn.readTimeout=30000
+       def data=conn.inputStream.bytes
+       if(data.length>1024)target.bytes=data
+      }catch(Exception e){logger.warn(e.message)}
+     }
+    }
+    if(!target.exists())throw new GradleException("Missing "+name)
+   }
+  }
+ }
+}
+preBuild.dependsOn vendor
