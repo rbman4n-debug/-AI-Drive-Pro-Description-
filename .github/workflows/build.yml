@@ -1,8 +1,8 @@
-name: Build Android APK
+name: Drive 04 release
 on:
   workflow_dispatch:
   push:
-    paths: [".github/workflows/build.yml", "app/**", "*.gradle", "gradle.properties"]
+    paths: [".github/workflows/build.yml", "app/**", "*.gradle", "gradle.properties", "check.cjs"]
 permissions:
   contents: read
 jobs:
@@ -18,11 +18,23 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - run: gradle assembleDebug
+      - run: gradle assembleRelease
       - run: |
-          cp app/build/outputs/apk/debug/app-debug.apk AI-Drive-Pro.apk
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose AI-Drive-Pro.apk
+          export PASS=$(openssl rand -hex 24)
+          keytool -genkeypair -alias drive -keyalg RSA -keysize 3072 -validity 8000 -keystore "$RUNNER_TEMP/drive.p12" -storepass:env PASS -dname "CN=AI Drive Personal Test"
+          signer="$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          "$signer" sign --ks "$RUNNER_TEMP/drive.p12" --ks-pass env:PASS --out Drive04.apk app/build/outputs/apk/release/app-release-unsigned.apk
+          "$signer" verify --verbose Drive04.apk
       - uses: actions/upload-artifact@v6
         with:
-          name: AI-DRIVE-APK
-          path: AI-Drive-Pro.apk
+          name: Drive04
+          path: Drive04.apk
+      - run: |
+          npm install --no-save puppeteer-core@24
+          python3 -m http.server 8050 --bind 127.0.0.1 -d app/src/main/assets &
+          node check.cjs
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: preview
+          path: '*.png'

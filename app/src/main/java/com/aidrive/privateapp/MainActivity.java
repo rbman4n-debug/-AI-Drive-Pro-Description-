@@ -31,7 +31,7 @@ public class MainActivity extends Activity {
   WebSettings w=web.getSettings();
   w.setJavaScriptEnabled(true);w.setDomStorageEnabled(true);w.setGeolocationEnabled(true);
   w.setAllowFileAccess(false);w.setAllowContentAccess(false);w.setMediaPlaybackRequiresUserGesture(false);
-  w.setUserAgentString(w.getUserAgentString()+" AIDrivePro/0.3 (github.com/rbman4n-debug/-AI-Drive-Pro-Description-)");
+  w.setUserAgentString(w.getUserAgentString()+" AIDrivePro/0.4 (github.com/rbman4n-debug/-AI-Drive-Pro-Description-)");
   WebViewAssetLoader loader=new WebViewAssetLoader.Builder().addPathHandler("/assets/",new WebViewAssetLoader.AssetsPathHandler(this)).build();
   web.setWebViewClient(new WebViewClient(){
    public WebResourceResponse shouldInterceptRequest(WebView v,WebResourceRequest r){return loader.shouldInterceptRequest(r.getUrl());}
@@ -50,6 +50,41 @@ public class MainActivity extends Activity {
   web.loadUrl(origin+"/assets/index.html");
  }
  class Bridge {
+  private SharedPreferences prefs(){return getSharedPreferences("providers",MODE_PRIVATE);}
+  @JavascriptInterface public boolean has(String name){return !prefs().getString(name,"").isEmpty();}
+  @JavascriptInterface public void key(String name,String value){
+    if(name.equals("kakao")||name.equals("oil"))prefs().edit().putString(name,value.trim()).apply();
+  }
+  @JavascriptInterface public void request(int id,String kind,String query){
+   if(!active||query.length()>8000||!query.matches("[A-Za-z0-9%&=+._~-]+"))return;
+   new Thread(()->{
+    String response="null";int status=0;java.net.HttpURLConnection conn=null;
+    try{
+     String base;
+     switch(kind){
+      case "nav":base="https://apis-navi.kakaomobility.com/v1/directions";break;
+      case "near":base="https://dapi.kakao.com/v2/local/search/category.json";break;
+      case "find":base="https://dapi.kakao.com/v2/local/search/keyword.json";break;
+      case "oil":base="https://www.opinet.co.kr/api/aroundAll.do";break;
+      case "poi":base="https://overpass-api.de/api/interpreter";break;
+      case "sky":base="https://api.open-meteo.com/v1/forecast";break;
+      default:return;
+     }
+     String url=base+"?"+query+(kind.equals("oil")?"&certkey="+android.net.Uri.encode(prefs().getString("oil","")):"");
+     conn=(java.net.HttpURLConnection)new java.net.URL(url).openConnection();
+     conn.setInstanceFollowRedirects(false);conn.setConnectTimeout(6500);conn.setReadTimeout(14500);
+     conn.setRequestProperty("User-Agent","AIDrivePro/0.4 (github.com/rbman4n-debug/-AI-Drive-Pro-Description-)");
+     if(kind.equals("nav")||kind.equals("near")||kind.equals("find"))conn.setRequestProperty("Authorization","KakaoAK "+prefs().getString("kakao",""));
+     status=conn.getResponseCode();
+     if(status==200)try(InputStream in=conn.getInputStream();ByteArrayOutputStream out=new ByteArrayOutputStream()){
+      byte[] b=new byte[16384];int n;while((n=in.read(b))!=-1){out.write(b,0,n);if(out.size()>12000000)throw new IOException();}
+      response=JSONObject.quote(out.toString("UTF-8"));
+     }
+    }catch(Exception ignored){}finally{if(conn!=null)conn.disconnect();}
+    String callback="receive("+id+","+status+","+response+")";
+    runOnUiThread(()->{if(!isDestroyed())js(callback);});
+   }).start();
+  }
   @JavascriptInterface public void ask(boolean cam){runOnUiThread(()->requestPermissions(cam?new String[]{Manifest.permission.CAMERA}:new String[]{Manifest.permission.ACCESS_FINE_LOCATION,Manifest.permission.ACCESS_COARSE_LOCATION},cam?1:2));}
   @JavascriptInterface public boolean allowed(boolean cam){return cam?granted(Manifest.permission.CAMERA):granted(Manifest.permission.ACCESS_FINE_LOCATION)||granted(Manifest.permission.ACCESS_COARSE_LOCATION);}
   @JavascriptInterface public void say(String text){runOnUiThread(()->{if(ready&&active)voice.speak(text,TextToSpeech.QUEUE_FLUSH,null,"nav");else js("note('한국어 음성 엔진을 확인하세요')");});}

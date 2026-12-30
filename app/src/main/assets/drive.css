@@ -1,0 +1,21 @@
+:root{color-scheme:dark;--a:#69b4ff;--panel:#171c22f5;--edge:#ffffff17}*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;font:14px system-ui;color:#f7f9fb;background:#101318;display:grid;height:100dvh;grid-template-rows:1fr auto;overflow:hidden;font-variant-numeric:tabular-nums}
+button,input,select{color:inherit;background:#282f38;border:none;border-radius:13px;font:inherit;padding:12px;min-width:0}button{font-weight:600;cursor:pointer}button:active,.on{color:var(--a);background:#203b56}small,#fix{color:#abb7c6;font-size:12px}em{font-style:normal;color:var(--a)}
+main{display:grid;grid-template-columns:46% 54%;min-height:0}section,#map{position:relative;overflow:hidden;background:#252c34}#map{height:100%}
+#view{background:linear-gradient(#141a21,#43505e 38%,#252b32);touch-action:none}
+video,canvas{position:absolute;width:100%;height:100%;object-fit:contain;inset:0}
+#stats,#car,#sky,#state,header,#layers,#turn,#info{position:absolute;z-index:500}
+#stats{top:9px;left:5%;text-shadow:0 1px 6px #0006;pointer-events:none}#speed{font-size:clamp(42px,14vh,76px);font-weight:500;letter-spacing:-3px;line-height:1.1}
+#car,#sky{right:4%;background:#151b22b0;padding:8px 12px;border:1px solid var(--edge)}#car{top:14px;font-size:17px;font-style:italic}#sky{top:62px;font-size:12px}#state{bottom:8px;left:50%;transform:translateX(-50%);font-size:11px;white-space:nowrap;color:#c5d1df;background:#10171ec9;border-radius:18px;padding:5px 12px;pointer-events:none}
+header,#turn,#info,#layers{background:var(--panel);border:1px solid var(--edge);border-radius:16px;box-shadow:0 4px 18px #0004}
+header{display:flex;align-items:center;top:12px;left:12px;right:12px}header input{flex:1;background:none;padding:8px 0;font-size:16px;outline:none}header button,#layers button,footer button{background:none;display:grid;justify-items:center;gap:3px;align-items:center}svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8}
+#turn,#info{left:12px;max-width:calc(100% - 84px);text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#turn{top:70px;font-size:14px;color:#cfdfec}#info{bottom:22px;display:grid;gap:4px}#info b{font-size:16px}#cost{color:#80c1ff;overflow:hidden;text-overflow:ellipsis}
+#layers{bottom:23px;right:12px;display:grid}#layers button{width:46px;height:43px;font-size:12px;padding:5px}
+footer{display:grid;grid-template-columns:repeat(8,1fr);gap:3px;padding:4px 1.5%;border-top:1px solid var(--edge)}footer button{color:#cbd3dd;font-size:12px;padding:5px 0;white-space:nowrap}footer .on{color:var(--a);background:#203145}#mode{font-size:17px}
+#toast{position:fixed;bottom:76px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;z-index:2000;background:#e5f4ff;color:#102336;border-radius:16px;padding:12px}
+#hud{position:fixed;inset:0;background:black;z-index:3000;transform:scaleY(-1);text-align:center;color:#91ffda;padding:12vh 5vw;font-size:7vmin}#hud strong{font-size:28vmin;display:block}
+dialog{background:#151b22;color:white;border:1px solid #414952;border-radius:22px;width:min(530px,95vw);line-height:1.6;max-height:92dvh;padding:0 18px 16px}dialog::backdrop{background:#05070bc4}#choices button,.row{display:block;text-align:left;white-space:normal;margin:7px 0;width:100%}.row small{display:block}.title{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;padding:10px 0;background:#151b22;z-index:2;font-size:18px}.title button{font-size:13px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:9px 0}.grid>*{min-width:0}label input:not([type=checkbox]),select{width:100%;display:block;margin-top:4px}label{display:block;margin:7px 0;color:#b9c7d6}input,select{color:#fff}input[type=checkbox]{accent-color:#68b2ff}.primary{background:#2477df;color:white;width:100%}
+.night .leaflet-tile{filter:invert(1) hue-rotate(180deg) brightness(.87) saturate(.42)}
+body.big main{grid-template-columns:100%}body.big #view{display:none}
+@media(orientation:portrait){main{grid-template-columns:100%;grid-template-rows:45% 55%}body.big main{grid-template-rows:100%}#speed{font-size:50px}footer button{font-size:10px}#info b{font-size:14px}}
+@media(max-height:335px){#turn{display:none}#layers button{height:34px}footer button{font-size:10px}footer svg{height:17px}}

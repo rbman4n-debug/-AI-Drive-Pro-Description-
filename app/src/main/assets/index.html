@@ -1,29 +1,34 @@
 <!doctype html><html lang="ko"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://nominatim.openstreetmap.org https://router.project-osrm.org https://storage.googleapis.com https://tfhub.dev https://*.googleapis.com; worker-src blob:; frame-src 'none'">
 <link rel="stylesheet" href="leaflet.css">
-<style>
-*{box-sizing:border-box}body{margin:0;font:14px system-ui;background:#080f19;color:#edf5ff;display:grid;height:100dvh;grid-template-rows:auto 1fr auto;overflow:hidden}
-button,input{color:inherit;background:#182536;border:0;border-radius:13px;padding:11px 14px;font:bold 14px system-ui;white-space:nowrap}button:active,.on{background:#74efda;color:#082a2d}header,footer{display:flex;align-items:center;gap:6px;padding:8px 11px;overflow:auto}header b{letter-spacing:2px;margin-right:8px}em{font-style:normal;color:#68e6d3}input{flex:1;min-width:60px;font-weight:400}main{display:grid;grid-template-columns:45% 55%;min-height:0}
-section,#view,#map{position:relative;overflow:hidden;background:#142031}#view{background:radial-gradient(ellipse at 48% 55%,#304960,#0a1523 70%)}video,canvas{position:absolute;width:100%;height:100%;object-fit:contain;inset:0}
-#stats,#turn,#state,#layers,#summary,#warning{position:absolute;z-index:500;text-shadow:0 1px 6px #000;pointer-events:none}
-#stats{top:12px;left:16px}#speed{font-size:clamp(32px,10vh,72px);font-weight:650;letter-spacing:-2px}small{color:#a6bbcf}#turn,#summary,#state{background:#081321eb;border:1px solid #ffffff20;border-radius:15px;padding:10px 14px}
-#turn{left:10px;top:10px;max-width:calc(100% - 78px);font-size:17px;font-weight:bold}
-#summary{left:10px;bottom:23px}#map{height:100%}#state{bottom:8px;left:10px;font-size:12px;color:#87ead8}#layers{right:8px;top:10px;display:grid;gap:6px;pointer-events:auto}#layers button{background:#101c2ef2}
-#warning{right:12px;top:16px;font-size:11px;color:#ffda91}#toast{position:fixed;bottom:70px;left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;z-index:2000;background:#e5f4ff;color:#102336;border-radius:16px;padding:12px}
-#hud{position:fixed;inset:0;background:black;z-index:3000;transform:scaleY(-1);text-align:center;color:#91ffda;padding:12vh 5vw;font-size:7vmin}#hud strong{font-size:28vmin;display:block}
-dialog{background:#101e2f;color:white;border:1px solid #34485b;border-radius:20px;width:min(450px,90vw);line-height:1.65}dialog::backdrop{background:#000a}#choices button{display:block;text-align:left;white-space:normal;margin:5px;width:96%}
-.night .leaflet-tile{filter:invert(1) hue-rotate(180deg) brightness(.82) saturate(.65)}
-body.big main{grid-template-columns:100%}body.big #view{display:none}
-@media(orientation:portrait){main{grid-template-columns:100%;grid-template-rows:45% 55%}body.big main{grid-template-rows:100%}header b{display:none}footer{display:grid;grid-template-columns:repeat(4,1fr)}button{padding:10px 6px}#toast{bottom:120px}}
-</style>
-<header><b><em>◢</em> DRIVE</b><input id="q" placeholder="목적지 또는 위도, 경도" onkeydown="if(event.key==='Enter')searchPlace()"><button onclick="Drive.listen()">음성</button><button class="on" onclick="searchPlace()">검색</button><button onclick="stopNav()">종료</button></header>
-<main><section id="view"><video playsinline muted id="v" hidden></video><canvas id="ar" hidden></canvas><canvas id="scene"></canvas>
-<div id="stats"><span id="speed">–</span> km/h<br><small id="fix">GPS 대기</small></div><div id="warning">정차 테스트용</div><div id="state">3D · 카메라 대기</div></section>
-<section><div id="map" class="night"></div><div id="turn">목적지 검색 또는 지도 길게 누르기</div>
-<div id="layers"><button onclick="center()">◎</button><button onclick="layer()" id="style">야간</button><button onclick="expand()">확대</button></div><div id="summary">경로 대기</div></section></main>
-<footer><button id="gps" onclick="toggleGPS()">GPS</button><button id="cam" onclick="camera()">카메라</button><button id="ai" onclick="detect()">AI 인식</button><button id="mode" onclick="switchMode()">AR</button><button id="rec" onclick="record()">● 녹화</button><button onclick="$('hud').hidden=false">HUD</button><button id="sound" class="on" onclick="this.classList.toggle('on')">안내음</button><button onclick="if(goal)Drive.external(...goal);else note('목적지를 선택하세요')">외부 지도</button></footer>
+<link rel="stylesheet" href="drive.css">
+<main>
+<section id="view">
+<video playsinline muted id="v" hidden></video><canvas id="ar" hidden></canvas><canvas id="scene"></canvas>
+<div id="stats"><span id="speed">–</span><small> km/h</small><div id="fix">GPS 대기</div></div>
+<button id="car" onclick="garage()">A8 <small> quattro</small></button>
+<div id="state">3D · 정차 테스트용</div>
+<button id="sky" onclick="forecast(true)">날씨 보기</button>
+</section>
+<section id="right"><div id="map" class="night"></div>
+<header><button data-i="search" onclick="searchPlace()" aria-label="검색"></button><input id="q" placeholder="어디로 갈까요?" onkeydown="if(event.key==='Enter')searchPlace()"><button data-i="mic" onclick="Drive.listen()" aria-label="음성"></button></header>
+<button id="turn" onclick="routesPanel()">지도 길게 눌러 목적지 지정</button>
+<div id="layers"><button data-i="center" onclick="center()" aria-label="현위치"></button><button onclick="layer()" id="style">야간</button><button data-i="expand" onclick="expand()" aria-label="지도 크기"></button></div>
+<button id="info" onclick="routesPanel()"><b id="summary">경로 설정</b><small id="cost">실시간 연결 확인 중</small></button></section></main>
+<footer>
+<button id="gps" data-i="center" onclick="toggleGPS()">GPS</button>
+<button data-i="pin" onclick="nearby()">주변</button>
+<button data-i="path" onclick="routesPanel()">경로</button>
+<button id="cam" data-i="camera" onclick="camera()">카메라</button>
+<button id="ai" data-i="scan" onclick="detect()">AI 인식</button>
+<button id="mode" onclick="switchMode()">AR</button>
+<button data-i="car" onclick="settings()">내 차</button>
+<button data-i="more" onclick="more.showModal()">더보기</button>
+</footer>
+<dialog id="more"><h2>주행 도구</h2><div class="grid"><button id="rec" onclick="record();more.close()">● 녹화</button><button onclick="more.close();$('hud').hidden=false">반사 HUD</button><button id="sound" class="on" onclick="this.classList.toggle('on')">안내음</button><button onclick="if(goal)Drive.external(...goal);else note('목적지를 선택하세요');more.close()">외부 지도</button><button onclick="stopNav();more.close()">안내 종료</button><button onclick="more.close()">닫기</button></div></dialog>
+<dialog id="sheet"><div class="title"><strong id="title"></strong><button onclick="$('sheet').close()">닫기</button></div><div id="panel"></div></dialog>
 <div id="toast" hidden></div><div id="hud" hidden onclick="this.hidden=true"><strong id="hs">–</strong><span id="ht">GPS 대기</span></div>
 <dialog id="places"><div id="choices"></div><button onclick="$('places').close()">닫기</button></dialog>
-<dialog id="intro"><h2>AI Drive Pro <em>0.3</em></h2>정차 중 기능을 확인하세요. 차선과 차량 위치는 영상 추정치로 오인식될 수 있습니다. 주행 판단에 사용하지 마세요.<p>지도 영역은 OSM 또는 Esri, 검색어는 Nominatim, 경로 좌표는 OSRM에 전송됩니다. 실시간 교통은 반영되지 않습니다. 음성 검색은 기기 음성 서비스를 사용합니다.</p>영상 분석은 기기에서 처리합니다. 녹화는 갤러리에 최대 60초 저장됩니다.<p><button class="on" onclick="this.closest('dialog').close();initMap()">확인하고 지도 열기</button></p></dialog>
-<script src="leaflet.js"></script><script src="three.js"></script><script src="nav.js"></script><script src="vision.js"></script><script src="world.js"></script>
+<dialog id="intro"><h2>AI Drive Pro <em>0.4</em></h2>정차 중 기능을 확인하세요. 차선과 차량 위치는 영상 추정치로 오인식될 수 있습니다. 주행 판단에 사용하지 마세요.<p>지도 영역은 OSM 또는 Esri, 검색어는 Nominatim, 경로 좌표는 OSRM에 전송됩니다. 주변 검색은 Overpass, 날씨는 Open-Meteo에 좌표를 보냅니다. 별도 키를 등록하면 카카오로 경로·검색 정보, 오피넷으로 주유소 조회 위치가 전송됩니다. 실시간 교통은 카카오 연결 시에만 반영됩니다. 음성 검색은 기기 음성 서비스를 사용합니다.</p>영상 분석은 기기에서 처리합니다. 녹화는 갤러리에 최대 60초 저장됩니다.<p><button class="on" onclick="this.closest('dialog').close();initMap()">확인하고 지도 열기</button></p></dialog>
+<script src="leaflet.js"></script><script src="three.js"></script><script src="nav.js"></script><script src="vision.js"></script><script src="proj4.js"></script><script src="trip.js"></script><script src="world.js"></script>
 </html>
