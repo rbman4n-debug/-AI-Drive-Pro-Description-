@@ -14,7 +14,7 @@ const p=require('puppeteer-core')
  const snap=async name=>{await new Promise(r=>setTimeout(r,1800));await t.screenshot({path:name+'.png'})}
  await t.waitForFunction(()=>gl&&map.getLayer('blocks'),{timeout:12000})
  await t.evaluate(()=>{map.jumpTo({center:[126.3922,34.8118],zoom:16.1,pitch:54});console.log('map style',mode)})
- await snap('Navigation')
+ await snap('Navigation');await t.evaluate(()=>{expand();map.resize();map.jumpTo({center:[126.978,37.5665],zoom:16.7,pitch:60})});await snap('City');await t.evaluate(()=>{expand();map.resize();map.jumpTo({center:[126.3922,34.8118],zoom:16.1})})
  await t.evaluate(()=>garage());await snap('Garage');await t.evaluate(()=>{changePaint();orbitReset();$('garage').close();setMode('2D')})
  await snap('Flat')
  await t.evaluate(()=>setMode('항공'));await snap('Air')

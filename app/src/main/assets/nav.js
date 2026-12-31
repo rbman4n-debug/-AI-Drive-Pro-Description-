@@ -27,12 +27,12 @@ function toggleGPS(){
  $('gps').classList.add('on');put('fix','수신 중')
  watch=navigator.geolocation.watchPosition(({coords:c})=>{
   clearTimeout(stale);stale=setTimeout(clearFix,15000)
-  if(!Number.isFinite(c.accuracy)||c.accuracy>65){put('fix','위치 오차 큼');clearTimeout(stale);stale=setTimeout(clearFix,5000);return}
+  if(!Number.isFinite(c.accuracy)||c.accuracy>65){clearTimeout(stale);clearFix();put('fix','위치 오차 큼');return}
   let fresh=!pos;pos=[c.latitude,c.longitude];let s=c.speed>=0&&c.speed!=null?Math.round(c.speed*3.6):'–'
   if(s>2){if(root.classList.contains('home'))goMap();$('garage').close()}
   put('speed',s);put('hs',s);put('fix','GPS ±'+Math.round(c.accuracy)+' m')
   if(fresh){wxTime=0;forecast()}
-  motionFix(pos,c)
+  motionFix(alignRoad(pos,c),c)
   if(goal&&!trip&&!busy&&Date.now()-last>30000)calculate();else if(trip)update()
  },e=>{if(watch!==null)toggleGPS();note('GPS 오류 · 위치 설정 확인')},{enableHighAccuracy:true,timeout:20000,maximumAge:2000})
 }

@@ -1,12 +1,12 @@
-let studio,bodyPaint,orbit={yaw:-.85,pitch:.34,radius:7.7},colorIndex=0
+let studio,bodyPaint,orbit={yaw:-.85,pitch:.34,radius:6.45},colorIndex=0
 function garage(){
  if(+$('speed').textContent>2)return note('정차 후 열어 주세요')
  $('garage').showModal()
  if(!studio)try{buildCar()}catch(e){console.log(e.message);$('garage').close();note('3D 가속을 사용할 수 없습니다');return}
  renderCar()
 }
-function changePaint(){bodyPaint.color.set([0xbfc9d4,0x263042,0x154576,0x762633,0xffffff][++colorIndex%5]);renderCar()}
-function orbitReset(){orbit={yaw:-.85,pitch:.34,radius:7.7};renderCar()}
+function changePaint(){bodyPaint.color.set([0xa0adbf,0x263042,0x154576,0x762633,0xffffff][++colorIndex%5]);renderCar()}
+function orbitReset(){orbit={yaw:-.85,pitch:.34,radius:6.45};renderCar()}
 function renderCar(){
  const {renderer,cam,scene,box}=studio
  let w=box.clientWidth,h=box.clientHeight
@@ -14,14 +14,14 @@ function renderCar(){
  if(renderer.domElement.width!==Math.floor(w*renderer.getPixelRatio())||renderer.domElement.height!==Math.floor(h*renderer.getPixelRatio()))renderer.setSize(w,h)
  cam.aspect=w/h;cam.updateProjectionMatrix()
  let {radius:r,yaw:a,pitch:p}=orbit
- r*=Math.max(1,1.4/cam.aspect)
+ r*=Math.max(1,1.65/cam.aspect)
  cam.position.set(r*Math.cos(p)*Math.cos(a),.75+r*Math.sin(p),r*Math.cos(p)*Math.sin(a));cam.lookAt(0,.75,0);renderer.render(scene,cam)
 }
 function buildCar(){
  const T=THREE,scene=new T.Scene(),cam=new T.PerspectiveCamera(33,1,.05,60),renderer=new T.WebGLRenderer({antialias:true,alpha:true}),box=$('showroom')
  renderer.setPixelRatio(Math.min(2,devicePixelRatio));box.append(renderer.domElement)
  const mat=(color,shine=32)=>new T.MeshPhongMaterial({color,shininess:shine,side:T.DoubleSide})
- bodyPaint=mat(0xbfc9d4,90)
+ bodyPaint=mat(0xa0adbf,90)
  const trim=mat(0xa8bbcc,100),black=mat(0x0b1018),rubber=mat(0x15181c,2),glass=mat(0x162837,100),red=new T.MeshBasicMaterial({color:0xff3440}),led=new T.MeshBasicMaterial({color:0xe1faff})
  function mesh(g,m,x=0,y=0,z=0){let o=new T.Mesh(g,m);o.position.set(x,y,z);scene.add(o);return o}
  const bar=(x,y,z,l,h,w,m)=>mesh(new T.BoxGeometry(l,h,w),m,x,y,z)
@@ -54,9 +54,14 @@ function buildCar(){
  wheel(.376,.25,.88,rubber);wheel(.288,.018,1.01,trim);wheel(.266,.02,1.014,black);wheel(.069,.03,1.034,trim)
  for(let i=0;i<10;i++){let a=i*.62832;bar(x+.161*Math.sin(a),.376+.161*Math.cos(a),s*1.03,.038,.222,.021,trim).rotation.z=-a+.12}
  }
- bar(2.493,.726,s*.657,.13,.14,.394,black)
- bar(2.561,.763,s*.66,.014,.027,.369,led)
- for(let j=0;j<6;j++)bar(2.562,.706,s*(.55+j*.043),.015,.045,.027,led)
+ bar(2.466,.726,s*.644,.204,.14,.348,black)
+ bar(2.492,.355,s*.644,.126,.091,.26,black)
+ bar(2.557,.36,s*.644,.016,.014,.24,trim)
+ tube([[2.55,.856,s*.49],[2.18,.918,s*.568],[1.4,.993,s*.64]],.009,trim)
+ tube([[-1.92,.89,s*.93],[-1,.903,s*.948],[1,.89,s*.94],[1.98,.836,s*.925]],.01,trim)
+ tube([[-.385,1.025,s*.83],[-.38,.91,s*.925],[-.37,.7,s*.953],[-.39,.36,s*.921]],.007,black)
+ bar(2.571,.763,s*.66,.014,.027,.369,led)
+ for(let j=0;j<6;j++)bar(2.572,.706,s*(.55+j*.043),.015,.045,.027,led)
  bar(-2.548,.817,.655*s,.06,.146,.426,black)
  for(let y of [.78,.85])bar(-2.584,y,.655*s,.019,.032,.407,red)
  bar(-2.52,.343,.627*s,.09,.08,.27,black)
