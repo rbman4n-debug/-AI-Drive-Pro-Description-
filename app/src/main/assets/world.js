@@ -43,6 +43,7 @@ homeItems.forEach(([name,run],i)=>{
 function tickClock(){
  let d=new Date()
  put('clock',d.toTimeString().slice(0,5))
+ put('navTime',$('clock').textContent)
  put('date',(d.getMonth()+1)+'월 '+d.getDate()+'일  '+['일','월','화','수','목','금','토'][d.getDay()]+'요일')
  put('preset',fuels[cfg.fuel]+'   ·   '+cfg.km+' km/L')
 }
@@ -60,6 +61,7 @@ window.backView=()=>{
  const d=document.querySelector('dialog[open]')
  if(d){if(d.id==='intro')Drive.exitView();else d.close()}
  else if(!$('hud').hidden)$('hud').hidden=true
+ else if(root.classList.contains('mediaOpen'))root.classList.remove('mediaOpen')
  else if(root.classList.contains('home'))goMap()
  else if(root.classList.contains('big'))expand()
  else if(stream)camera()

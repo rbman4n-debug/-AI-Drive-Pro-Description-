@@ -11,7 +11,7 @@ function fallbackMap(){
  map.on('dragstart',()=>follow=false).on('contextmenu',e=>{$("q").value="";pick([e.latlng.lat,e.latlng.lng])})
  new ResizeObserver(()=>map.invalidateSize()).observe($('map'))
 }
-function expand(){document.body.classList.toggle('big');map?.invalidateSize()}
+function expand(){root.classList.remove('mediaOpen');document.body.classList.toggle('big');map?.invalidateSize()}
 function flatLayer(first=false){
  if(!map)return
  if(tiles)map.removeLayer(tiles)
@@ -20,7 +20,7 @@ function flatLayer(first=false){
  tiles=L.tileLayer(style===2?'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}':'https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:style===2?'Esri · Maxar · Earthstar Geographics':'© OpenStreetMap contributors'}).addTo(map)
  tiles.once('tileerror',()=>note('지도 타일 연결을 확인하세요'))
 }
-function clearFix(){resetMotion();arrow="";pos=null;put('speed','–');put('hs','–');put('fix','GPS 대기');pin?.remove();pin=null;if(trip)turn('GPS 대기')}
+function clearFix(){resetMotion();arrow="";pos=null;put('speed','–');put('hs','–');put('fix','GPS 대기');pin?.remove();pin=null;if(trip){turn('GPS 대기');put('eta','위치 수신 대기')}}
 function toggleGPS(){
  if(watch!==null){navigator.geolocation.clearWatch(watch);watch=null;clearTimeout(stale);clearFix();$('gps').classList.remove('on');return}
  if(window.Drive&&!Drive.allowed(false))return Drive.ask(false)
@@ -60,7 +60,7 @@ function update(){
  let a=points[i],b=points[i+1],x=(b[1]-a[1])*.82,y=b[0]-a[0],u=Math.min(1,Math.max(0,((pos[1]-a[1])*.82*x+(pos[0]-a[0])*y)/(x*x+y*y||1)))
  let d=dist(pos,[a[0]+u*y,a[1]+u*(b[1]-a[1])]);if(d<best){best=d;at=i;t=u}if(best<20&&i>at+90)break
  }
- if(best>70){arrow='';turn('경로 이탈 확인 중');if(++far>=3&&Date.now()-last>30000)calculate(true);return}
+ if(best>70){put('eta','경로 이탈 확인 중');arrow='';turn('경로 이탈 확인 중');if(++far>=3&&Date.now()-last>30000)calculate(true);return}
  far=0;idx=at;let done=rem[at]+t*(rem[at+1]-rem[at]),left=rem.at(-1)-done
  if(left<22&&dist(pos,goal)<60){stopNav();turn('목적지 도착');say('목적지에 도착했습니다');return}
  let s=steps.find(s=>rem[s.at]>done+6)||steps.at(-1),m=s.m,d=Math.max(0,rem[s.at]-done)
@@ -68,6 +68,7 @@ function update(){
  nextJunction=d;arrow=d<250?icon:'↑';turn(icon+' '+fmt(d)+' · '+(r.colors&&s.name?s.name:word+' '+s.name.slice(0,16)))
  let min=Math.ceil(r.duration*left/Math.max(1,rem.at(-1))/60),eta=new Date(Date.now()+min*60000)
  $('summary').replaceChildren(...[eta.toTimeString().slice(0,5)+' 도착',fmt(left)+'  ·  '+min+'분'].map(t=>{let l=document.createElement('span');l.textContent=t;return l}))
+ put('eta',Array.from($('summary').children).map(e=>e.textContent).join('   ·   '))
  let key=s.at+'/'+(d<60?1:d<300?2:3);if(key!==said){said=key;say(fmt(d).replace('km','킬로미터').replace('m','미터')+' 앞 '+(r.colors&&s.name?s.name:word))}
 }
 window.sleepDrive=()=>{resumeGPS=watch!==null;if(resumeGPS)toggleGPS();if(stream)camera()}

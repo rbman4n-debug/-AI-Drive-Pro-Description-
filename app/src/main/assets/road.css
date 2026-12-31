@@ -1,0 +1,51 @@
+:root{--foot:clamp(46px,13vh,66px)}
+body{background:#141519}
+main,.big main{inset:0 0 var(--foot);grid-template-columns:36% 1fr;grid-template-rows:1fr;background:#fafbfc}
+.big main{grid-template-columns:1fr}
+#rail,#divider,aside,#preset,#model{display:none}
+.mediaOpen aside{display:flex;position:absolute;z-index:910;right:7px;top:5px;bottom:6px;width:min(300px,85vw);box-shadow:0 5px 30px #0005}
+.mediaOpen header{height:42px;flex-direction:row;align-items:center;justify-content:space-between}
+.mediaOpen:not(.guiding) #album,.mediaOpen:not(.guiding) #date{display:flex;justify-content:center}
+#cluster,#atlas{border:0;border-radius:0;margin:0}
+#cluster{position:relative;display:block;background:#fafbfc;color:#181c22;box-shadow:4px 0 12px #27324424;z-index:2}
+.big #cluster{display:none}
+#road{width:100%;height:100%;pointer-events:none;object-fit:fill}
+#sedan{position:absolute;left:50%;bottom:22%;width:min(34%,32vh);height:36%;background-position:center bottom;background-size:contain;background-repeat:no-repeat;transform:translateX(-50%);transform-origin:50% 95%;filter:drop-shadow(0 3px 1.5px #171d27a8) drop-shadow(0 7px 5px #0003)}
+.readout{position:absolute;z-index:2;top:2%;padding:0 7%;width:100%;color:#626971;align-items:flex-start;pointer-events:none}
+.readout>div{display:grid;justify-items:center;line-height:1}
+#speed{color:#171a20;font:400 clamp(35px,13vh,86px)/1 system-ui;letter-spacing:-.055em}
+.readout .rings{display:block;color:#32393f;width:21%;margin-top:5%}
+#gps{position:absolute;top:13%;right:3%;z-index:4;color:#515b67;font-size:12px;padding:7px 10px}
+#gps i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#abb4bf;margin-right:6px}
+#gps.on i{background:#119d78}
+#routeNote{position:absolute;bottom:3%;left:50%;transform:translateX(-50%);border-radius:20px;white-space:nowrap;font-size:12px;font-weight:500;background:#ffffffeb;color:#3b4652;padding:7px 16px;box-shadow:0 1px 5px #0001}
+nav{position:absolute;inset:auto 0 0;width:100%;height:var(--foot);background:#16171a;display:flex;flex-direction:row;justify-content:space-evenly;padding:0 4vw}
+nav button,nav #mapBtn,nav #homeBtn,nav button:nth-child(3),nav button:nth-child(4){border-radius:9px;color:#ecedef;background:none;height:80%;width:8vw;max-width:64px}
+nav #music{font-size:24px}.mediaOpen #music{color:#56a2ff}
+body:not(.home) #mapBtn,.home #homeBtn{background:#303642;color:#86bfff;box-shadow:none}
+#dest,#tools,#bar,#split,.big #split,#autoZoom,#turnbox,#eta{background:#fffffff7;border:0;color:#20242b;border-radius:9px;box-shadow:0 2px 9px #23314028}
+#tools button{border-color:#e4e7ed}
+#tools #style,#autoZoom.on,#bar svg,#dest svg{color:#136ce1}
+#dest{font-size:15px;font-weight:500;padding:0 16px;min-width:49%;left:14px;top:14px}
+#autoZoom{left:14px;top:70px}
+#turnbox{background:#1566da;border:0;left:14px;top:12px}
+#turn{color:white}
+#eta{display:none;position:absolute;bottom:22px;left:12px;z-index:680;max-width:calc(100% - 75px);font-size:14px;white-space:pre-wrap;font-weight:600;padding:12px 16px}
+.guiding:not(.live) #eta{display:block}.guiding:not(.live) #bar{display:none}
+#credit{background:#fffd;color:#394557}
+#map .maplibregl-ctrl-scale{background:#ffffffe0;color:#343b48;border-color:#444b56;margin:0 4px}
+#map .maplibregl-ctrl-bottom-left{bottom:2px}
+.needle{filter:drop-shadow(0 0 3px #177dff) drop-shadow(0 2px 2px #0007)}
+#cluster button:active{color:#1566da}
+@media(orientation:portrait){
+main{grid-template-columns:1fr;grid-template-rows:34% 66%}
+.big main{grid-template-rows:1fr}
+#sedan{width:24%;height:39%}
+#speed{font-size:clamp(36px,6vh,58px)}
+#gps{top:20%}.readout .rings{width:17%;margin-top:3%}
+nav{padding:0 2px}nav button,nav #mapBtn,nav #homeBtn,nav button:nth-child(3),nav button:nth-child(4){width:10.5vw}
+#routeNote{font-size:11px;padding:5px 12px}.mediaOpen aside{top:10%;bottom:10%}
+}
+@media(max-height:335px){#tools button{height:33px}#routeNote{padding:4px 9px}#speed{font-size:34px}}
+#navTime{font-size:15px;letter-spacing:.02em}
+@media(orientation:portrait){#navTime{display:none}nav button,nav #mapBtn,nav #homeBtn,nav button:nth-child(3),nav button:nth-child(4){width:9.7vw}}

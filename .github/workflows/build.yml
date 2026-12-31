@@ -23,15 +23,15 @@ jobs:
           export PASS=$(openssl rand -hex 24)
           keytool -genkeypair -alias drive -keyalg RSA -keysize 3072 -validity 8000 -keystore "$RUNNER_TEMP/drive.p12" -storepass:env PASS -dname "CN=AI Drive Personal Test"
           signer="$ANDROID_HOME/build-tools/35.0.0/apksigner"
-          "$signer" sign --ks "$RUNNER_TEMP/drive.p12" --ks-pass env:PASS --out Atlas07.apk app/build/outputs/apk/release/app-release-unsigned.apk
-          "$signer" verify --verbose Atlas07.apk
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging Atlas07.apk > /tmp/badging
-          grep -F "package: name='com.aidrive.panoatlas'" /tmp/badging
+          "$signer" sign --ks "$RUNNER_TEMP/drive.p12" --ks-pass env:PASS --out A8Road08.apk app/build/outputs/apk/release/app-release-unsigned.apk
+          "$signer" verify --verbose A8Road08.apk
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging A8Road08.apk > /tmp/badging
+          grep -F "package: name='com.aidrive.a8road'" /tmp/badging
           grep -F "launchable-activity: name='com.aidrive.privateapp.MainActivity'" /tmp/badging
       - uses: actions/upload-artifact@v6
         with:
-          name: Atlas07
-          path: Atlas07.apk
+          name: A8Road08
+          path: A8Road08.apk
       - run: |
           sudo apt-get install -y fonts-noto-cjk || true
           npm install --no-save --no-fund --no-audit puppeteer-core@24

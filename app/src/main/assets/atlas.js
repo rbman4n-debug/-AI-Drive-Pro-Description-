@@ -1,31 +1,31 @@
-let gl=false,mode=localStorage.atlasMode||'3D',autoZ=localStorage.autoZ!=='0',headingUp=localStorage.headingUp!=='0',nextJunction=Infinity
+let gl=false,mode=localStorage.atlasMode||'입체',autoZ=localStorage.autoZ!=='0',headingUp=localStorage.headingUp!=='0',nextJunction=Infinity
 const xy=p=>[p[1],p[0]],limit=(x,a,b)=>Math.max(a,Math.min(b,x)),delta=(a,b)=>((b-a)%360+540)%360-180
 function atlasStyle(){
- const layers=[{id:'night',type:'background',paint:{'background-color':'#182333'}}]
+ const layers=[{id:'night',type:'background',paint:{'background-color':'#e7e9ed'}}]
  const add=(id,type,sourceLayer,paint,extra={})=>layers.push({id,type,source:'city','source-layer':sourceLayer,paint,...extra})
  const zoom=(...a)=>['interpolate',['linear'],['zoom'],...a]
  const group=(...a)=>['in',['get','class'],['literal',a]]
- add('park','fill','landcover',{'fill-color':'#203e39'})
- add('green','fill','landuse',{'fill-color':'#214037'},{filter:group('park','cemetery','grass','forest','recreation_ground')})
- add('river','fill','water',{'fill-color':'#103d58'})
- add('stream','line','waterway',{'line-color':'#14577b','line-width':2})
+ add('park','fill','landcover',{'fill-color':'#c9dfcf'})
+ add('green','fill','landuse',{'fill-color':'#b7d9be'},{filter:group('park','cemetery','grass','forest','recreation_ground')})
+ add('river','fill','water',{'fill-color':'#9bccea'})
+ add('stream','line','waterway',{'line-color':'#8ec2dc','line-width':2})
  layers.push({id:'relief',type:'raster',source:'air',minzoom:13,paint:{'raster-opacity':.38,'raster-saturation':-.52,'raster-contrast':.14,'raster-hue-rotate':42}})
- add('base','fill','building',{'fill-color':'#2c3b50','fill-outline-color':'#35485f'},{minzoom:13})
- add('blocks','fill-extrusion','building',{'fill-extrusion-color':['interpolate',['linear'],['coalesce',['get','render_height'],4],0,'#415571',30,'#7891a4',100,'#a0c5d9'],'fill-extrusion-height':['coalesce',['get','render_height'],4],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':.78},{minzoom:14})
+ add('base','fill','building',{'fill-color':'#d8dce2','fill-outline-color':'#d2d6db'},{minzoom:13})
+ add('blocks','fill-extrusion','building',{'fill-extrusion-color':['interpolate',['linear'],['coalesce',['get','render_height'],4],0,'#f3f5f8',30,'#e4e7ec',100,'#d9e1ec'],'fill-extrusion-height':['coalesce',['get','render_height'],4],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':.78},{minzoom:14})
  const layout={'line-cap':'round','line-join':'round'}
- for(const [id,c,w,f] of [['minor','#768ba1',4,['!',group('motorway','trunk','primary','secondary','tertiary','rail','path')]],['major','#a6b9c8',7,group('primary','secondary','tertiary')],['express','#e4b274',10,group('motorway','trunk')]]){
- for(let b of [2,0])add(id+b,'line','transportation',{'line-width':zoom(9,.4+b*.15,13,w*.39+b*.5,16,w+b,19,5*w+b),'line-color':b?'#101b28':c},{layout,filter:f})
+ for(const [id,c,w,f] of [['minor','#ffffff',4,['!',group('motorway','trunk','primary','secondary','tertiary','rail','path')]],['major','#ffffff',7,group('primary','secondary','tertiary')],['express','#fff8de',10,group('motorway','trunk')]]){
+ for(let b of [2,0])add(id+b,'line','transportation',{'line-width':zoom(9,.4+b*.15,13,w*.39+b*.5,16,w+b,19,5*w+b),'line-color':b?'#c6cbd2':c},{layout,filter:f})
  }
  layers.push({id:'photo',type:'raster',source:'air',layout:{visibility:'none'}},{id:'backup',type:'raster',source:'osm',layout:{visibility:'none'}})
- for(let [id,col,width] of [['shadow','#082132',13],['edge','#9cfaff',10],['course',['get','shade'],6]])layers.push({id,type:'line',source:'journey',layout,paint:{'line-color':col,'line-width':width}})
+ for(let [id,col,width] of [['shadow','#ffffff',13],['edge','#1654ba',10],['course',['get','shade'],6]])layers.push({id,type:'line',source:'journey',layout,paint:{'line-color':col,'line-width':width}})
  for(let [id,sourceLayer,z,size] of [['street','transportation_name',12,12],['town','place',5,15],['shop','poi',16,11]]){
- add(id,'symbol',sourceLayer,{'text-color':id==='shop'?'#a1efe2':'#f5faff','text-halo-color':'#101c30','text-halo-width':1.7},{minzoom:z,layout:{'text-field':['coalesce',['get','name:ko'],['get','name'],''],'text-font':['Noto Sans Regular'],'text-size':size,'symbol-placement':id==='street'?'line':'point','text-padding':6}})
+ add(id,'symbol',sourceLayer,{'text-color':id==='shop'?'#42647a':'#303b4b','text-halo-color':'#ffffff','text-halo-width':1.7},{minzoom:z,layout:{'text-field':['coalesce',['get','name:ko'],['get','name'],''],'text-font':['Noto Sans Regular'],'text-size':size,'symbol-placement':id==='street'?'line':'point','text-padding':6}})
  }
  return {version:8,glyphs:'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',sources:{city:{type:'vector',url:'https://tiles.openfreemap.org/planet'},air:{type:'raster',tiles:['https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}'],tileSize:256,maxzoom:19},osm:{type:'raster',tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png'],tileSize:256,maxzoom:19},journey:{type:'geojson',data:{type:'FeatureCollection',features:[]}}},layers}
 }
 function initMap(){
  try{
- map=new maplibregl.Map({container:'map',style:atlasStyle(),center:[126.3922,34.8118],pitch:(mode==='3D'||mode==='입체')?53:0,zoom:15.6,maxPitch:70,maxZoom:19,attributionControl:false,localIdeographFontFamily:'sans-serif',pixelRatio:Math.min(2,devicePixelRatio),fadeDuration:180})
+ map=new maplibregl.Map({container:'map',style:atlasStyle(),center:[126.3922,34.8118],pitch:(mode==='3D'||mode==='입체')?42:0,zoom:15.6,maxPitch:70,maxZoom:19,attributionControl:false,localIdeographFontFamily:'sans-serif',pixelRatio:Math.min(2,devicePixelRatio),fadeDuration:180})
  gl=true
  }catch(e){$('map').replaceChildren();$('credit').hidden=true;fallbackMap();note('3D 가속 미지원 · 평면 지도 사용');return}
  map.invalidateSize=()=>map.resize()
@@ -40,16 +40,19 @@ function initMap(){
 function drawRoute(r){
  let src=map.getSource('journey')
  if(!src)return
- let parts=[[r.points,'#00c9ee'],...(r.colors||[]).filter(x=>x[0].length>1)]
+ let parts=[[r.points,'#2784ff'],...(r.colors||[]).filter(x=>x[0].length>1)]
  src.setData({type:'FeatureCollection',features:parts.map(([pts,shade])=>({type:'Feature',properties:{shade},geometry:{type:'LineString',coordinates:pts.map(xy)}}))})
  track={remove:()=>src.setData({type:'FeatureCollection',features:[]})}
 }
 function setMode(m,animate=true){
- mode=m;localStorage.atlasMode=m;put('style',m)
+ mode=m;localStorage.atlasMode=m;put('style',m==='입체'?'3D':m==='3D'?'혼합':m)
  const photo=m==='항공',backup=m==='기본'
  for(let [id,visible] of Object.entries({relief:m==='3D',blocks:m==='3D'||m==='입체',photo,backup,street:!backup,town:!backup,shop:!backup&&!photo}))if(map.getLayer(id))map.setLayoutProperty(id,'visibility',visible?'visible':'none')
  $('credit').textContent=photo||m==='3D'?'Esri · Maxar · Earthstar · OpenFreeMap · © OSM':backup?'© OpenStreetMap contributors':'OpenFreeMap · OpenMapTiles · © OpenStreetMap'
- map.easeTo({pitch:(m==='3D'||m==='입체')?53:0,bearing:headingUp?map.getBearing():0,duration:animate?650:0})
+ for(let id of ['town','street','shop'])if(map.getLayer(id)){
+ map.setPaintProperty(id,'text-color',photo?'#fff':id==='shop'?'#42647a':'#303b4b')
+ map.setPaintProperty(id,'text-halo-color',photo?'#19314b':'#fff')}
+ map.easeTo({pitch:(m==='3D'||m==='입체')?42:0,bearing:headingUp?map.getBearing():0,duration:animate?650:0})
 }
 function layer(){mapOptions()}
 function mapOptions(){
@@ -101,6 +104,7 @@ function frame(t){
  let rot=m.yaw-map.getBearing()
  if(!Number.isFinite(m.rot)||Math.abs(delta(m.rot,rot))>.05){pin.setRotation(rot);m.rot=rot}
  }
+ paintRoad(t)
  m.raf=requestAnimationFrame(frame)
 }
 function alignRoad(p,c){

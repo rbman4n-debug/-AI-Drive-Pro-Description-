@@ -2,37 +2,38 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' blob: https://tiles.openfreemap.org data: https://tile.openstreetmap.org https://server.arcgisonline.com; connect-src 'self' https://tiles.openfreemap.org https://server.arcgisonline.com https://tile.openstreetmap.org https://nominatim.openstreetmap.org https://router.project-osrm.org https://storage.googleapis.com https://tfhub.dev https://*.googleapis.com; worker-src blob:; frame-src 'none'">
 <link rel="stylesheet" href="leaflet.css">
 <link rel="stylesheet" href="drive.css">
-<link rel="stylesheet" href="gallery.css"><link rel="stylesheet" href="car.css"><link rel="stylesheet" href="pano.css"><link rel="stylesheet" href="gl.css"><link rel="stylesheet" href="atlas.css"><title>Pano Atlas</title>
+<link rel="stylesheet" href="gallery.css"><link rel="stylesheet" href="car.css"><link rel="stylesheet" href="pano.css"><link rel="stylesheet" href="gl.css"><link rel="stylesheet" href="atlas.css"><link rel="stylesheet" href="road.css"><link rel="stylesheet" href="rear.css"><title>A8 Road</title>
 <nav>
 <button id="homeBtn" data-i="home" onclick="toggleHome()" aria-label="홈"></button>
 <button id="mapBtn" data-i="map" onclick="goMap();center()" aria-label="현재 위치"></button>
 <button data-i="search" onclick="focusSearch()" aria-label="검색"></button>
 <button data-i="pin" onclick="nearby()" aria-label="주변 시설"></button>
 <button id="sound" class="on" data-i="audio" onclick="mute()" aria-label="안내 음성"></button>
-<button data-i="more" onclick="$('more').showModal()" aria-label="더보기"></button>
-</nav>
+<button data-i="camera" onclick="camera()" aria-label="카메라"></button><button data-i="more" onclick="$('more').showModal()" aria-label="더보기"></button>
+<button data-i="mic" onclick="Drive.listen()" aria-label="음성 검색"></button><button aria-label="음악과 경로 정보" id="music" onclick="root.classList.toggle('mediaOpen')">♫</button><button data-i="car" aria-label="차량 설정" onclick="settings()"></button><button id="navTime" onclick="forecast(true)"></button></nav>
 <main>
 <section id="cluster">
 <div class="readout"><div><b id="speed">–</b> km/h</div><svg viewBox="0 0 72 26" class="rings"><circle cx="13" cy="13" r="11"/><circle cx="28" cy="13" r="11"/><circle cx="43" cy="13" r="11"/><circle cx="58" cy="13" r="11"/></svg></div>
 <button id="gps" onclick="toggleGPS()"><i></i><span id="fix">GPS 켜기</span></button>
-<button class="hero" onclick="garage()" aria-label="차량 360도 보기"></button>
+<canvas id="road"></canvas><button id="sedan" aria-label="A8 360도 보기" onclick="garage()"></button>
+<button id="routeNote" onclick="routesPanel()">Audi A8  ·  D4</button>
 <button id="model" onclick="settings()">A8 <small>4.2 TDI quattro</small></button>
 <button id="preset" onclick="settings()"></button>
 </section>
 <section id="atlas">
 <div id="map" class="night"></div>
 <div id="view"><video playsinline muted hidden id="v"></video><canvas id="ar" hidden></canvas><small id="state"></small><button onclick="camera()">카메라 닫기</button></div>
-<button id="dest" onclick="focusSearch()" data-i="search">목적지 검색</button>
+<button id="dest" onclick="focusSearch()" data-i="search">어디로 갈까요?</button>
 <div id="tools"><button onclick="center()" aria-label="현재 위치" data-i="center"></button><button onclick="manualZoom(1)" aria-label="확대">＋</button><button onclick="manualZoom(-1)" aria-label="축소">−</button><button id="style" onclick="mapOptions()">3D</button></div>
 <button id="autoZoom" onclick="toggleZoom()">자동 줌</button>
-<div id="credit">© OpenFreeMap · OpenMapTiles · OpenStreetMap</div>
+<button id="eta" onclick="routesPanel()"></button><div id="credit">© OpenFreeMap · OpenMapTiles · OpenStreetMap</div>
 <div id="turnbox"><button id="turn" onclick="routesPanel()">목적지를 선택하세요</button></div>
 <div id="bar"><button data-i="search" onclick="focusSearch()">검색</button><button data-i="path" onclick="routesPanel()">경로</button><button data-i="camera" onclick="camera()" id="cam">AR</button><button data-i="star" onclick="saved()">즐겨찾기</button></div>
 <button id="split" aria-label="정보창 접기 펼치기" onclick="expand()" data-i="expand"></button>
 </section>
 <div id="divider" role="separator" aria-label="좌우 폭 조절"></div>
 <aside>
-<header><button id="sky" onclick="forecast(true)">날씨</button><button id="clock" onclick="toggleHome()"></button></header>
+<header><button onclick="root.classList.remove('mediaOpen')" aria-label="닫기">✕</button><button id="sky" onclick="forecast(true)">날씨</button><button id="clock" onclick="toggleHome()"></button></header>
 <button id="album" onclick="Drive.pickAudio()"><span class="picture"></span></button>
 <button id="song" onclick="Drive.pickAudio()">내 음악 선택</button>
 <div id="date"></div>
@@ -62,7 +63,7 @@
 <dialog id="sheet"><div class="title"><strong id="title"></strong><button onclick="$('sheet').close()">닫기</button></div><div id="panel"></div></dialog>
 <div id="toast" hidden></div><div id="hud" hidden onclick="this.hidden=true"><strong id="hs">–</strong><span id="ht">GPS 대기</span></div>
 <dialog id="places"><div id="choices"></div><button onclick="$('places').close()">닫기</button></dialog>
-<dialog id="intro"><h2>Pano Atlas <em>0.7</em></h2>정차 중 기능을 확인하세요. 차선과 차량 위치는 영상 추정치로 오인식될 수 있습니다. 주행 판단에 사용하지 마세요.<p>지도 영역은 OpenFreeMap·OSM 또는 Esri, 검색어는 Nominatim, 경로 좌표는 OSRM에 전송됩니다. 주변 검색은 Overpass, 날씨는 Open-Meteo에 좌표를 보냅니다. 별도 키를 등록하면 카카오로 경로·검색 정보, 오피넷으로 주유소 조회 위치가 전송됩니다. 실시간 교통은 카카오 연결 시에만 반영됩니다. 음성 검색은 기기 음성 서비스를 사용합니다.</p>영상 분석은 기기에서 처리합니다. 녹화는 갤러리에 최대 60초 저장됩니다.<p><button class="on" onclick="this.closest('dialog').close();localStorage.accepted05=1;initMap()">확인하고 지도 열기</button></p></dialog>
+<dialog id="intro"><h2>A8 Road <em>0.8</em></h2>도로 그림은 경로를 단순화한 예시로 실제 차선이나 주변 차량을 표시하지 않습니다. 정차 중 기능을 확인하세요. 차선과 차량 위치는 영상 추정치로 오인식될 수 있습니다. 주행 판단에 사용하지 마세요.<p>지도 영역은 OpenFreeMap·OSM 또는 Esri, 검색어는 Nominatim, 경로 좌표는 OSRM에 전송됩니다. 주변 검색은 Overpass, 날씨는 Open-Meteo에 좌표를 보냅니다. 별도 키를 등록하면 카카오로 경로·검색 정보, 오피넷으로 주유소 조회 위치가 전송됩니다. 실시간 교통은 카카오 연결 시에만 반영됩니다. 음성 검색은 기기 음성 서비스를 사용합니다.</p>영상 분석은 기기에서 처리합니다. 녹화는 갤러리에 최대 60초 저장됩니다.<p><button class="on" onclick="this.closest('dialog').close();localStorage.accepted05=1;initMap()">확인하고 지도 열기</button></p></dialog>
 <script src="leaflet.js"></script><script src="proj4.js"></script><script src="nav.js"></script><script src="vision.js"></script><script src="trip.js"></script><dialog id="garage"><div class="title"><strong>A8 D4 · 360°</strong><button onclick="$('garage').close()">닫기</button></div><div id="showroom"></div><small>드래그로 회전 · 두 손가락으로 확대</small><div class="grid"><button onclick="orbitReset()">시점 초기화</button><button onclick="changePaint()">차량 색상</button></div></dialog>
-<script src="gl.js"></script><script src="three.js"></script><script src="car.js"></script><script src="atlas.js"></script><script src="world.js"></script>
+<script src="gl.js"></script><script src="three.js"></script><script src="car.js"></script><script src="atlas.js"></script><script src="world.js"></script><script src="road.js"></script>
 </html>
