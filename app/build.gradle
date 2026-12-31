@@ -1,13 +1,13 @@
 plugins { id 'com.android.application' }
 android { namespace 'com.aidrive.privateapp'; compileSdk 35
- defaultConfig { applicationId 'com.aidrive.pano'; minSdk 26; targetSdk 35; versionCode 7; versionName '0.6' }
+ defaultConfig { applicationId 'com.aidrive.panoatlas'; minSdk 26; targetSdk 35; versionCode 8; versionName '0.7' }
 }
 dependencies { implementation 'androidx.webkit:webkit:1.12.1' }
 
 tasks.register('vendor') {
  doLast {
   def root=file('src/main/assets')
-  def libs=['proj4.js':'proj4@2.12.1/dist/proj4.js','leaflet.js':'leaflet@1.9.4/dist/leaflet.js','leaflet.css':'leaflet@1.9.4/dist/leaflet.css','tf.js':'@tensorflow/tfjs@4.22.0/dist/tf.min.js','coco.js':'@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js','three.js':'three@0.160.0/build/three.min.js']
+  def libs=['gl.js':'maplibre-gl@4.7.1/dist/maplibre-gl.js','gl.css':'maplibre-gl@4.7.1/dist/maplibre-gl.css','proj4.js':'proj4@2.12.1/dist/proj4.js','leaflet.js':'leaflet@1.9.4/dist/leaflet.js','leaflet.css':'leaflet@1.9.4/dist/leaflet.css','tf.js':'@tensorflow/tfjs@4.22.0/dist/tf.min.js','coco.js':'@tensorflow-models/coco-ssd@2.2.3/dist/coco-ssd.min.js','three.js':'three@0.160.0/build/three.min.js']
   libs.each { name, path ->
    def target=new File(root,name)
    if(!target.exists()){

@@ -1,0 +1,16 @@
+#map canvas{object-fit:fill}
+#map .maplibregl-ctrl-bottom-left{bottom:12px}
+#map .maplibregl-ctrl-scale{background:#0b162aac;color:white;border-color:#fff;font:10px system-ui}
+.rider{width:25px;height:51px;pointer-events:none}
+#credit,#autoZoom{position:absolute;z-index:610;background:#0a1522d9;color:#d5e1ec}
+#credit{bottom:0;right:0;padding:1px 4px;font-size:8px;pointer-events:none}
+#autoZoom{top:64px;left:10px;font-size:11px;border:1px solid #ffffff22;border-radius:16px;padding:7px 11px}
+#autoZoom.on{color:#8ffbde}
+.live #autoZoom,.live #credit{display:none}
+#showroom{position:relative;touch-action:none;height:min(55vh,65vw);background:radial-gradient(ellipse at 50% 65%,#496172,#111c2b 70%);overflow:hidden;border-radius:12px}
+#garage{width:min(95vw,880px)}
+#garage .grid{margin:3px 0}
+#garage button{padding:7px 12px}
+#cluster .hero{position:relative}
+#cluster .hero:after{content:"360°";position:absolute;right:3%;bottom:2%;border-radius:16px;padding:2px 7px;color:#c8e2f7;background:#121d2999;font-size:11px}
+@media(max-height:450px){#showroom{height:46vh}}
